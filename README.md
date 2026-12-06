@@ -122,4 +122,4 @@ Output of `git shortlog -sn --all`:
 
 ## Demo video
 
-Youtube link: https://youtu.be/-fA7Fr0LIE0
+YouTube link (resubmitted because the original screen recording froze while the audio continued): [Watch the corrected demo](https://youtu.be/kEezqhXJ6tM)
