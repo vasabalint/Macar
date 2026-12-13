@@ -283,6 +283,7 @@ export class MonitoringService {
           'Recover from WAL journal or backup and verify a test write transaction succeeds.',
         ],
       },
+      
       {
         id: 'critical_stockout_count',
         category: 'BUSINESS',
@@ -300,6 +301,7 @@ export class MonitoringService {
           'Record the incoming delivery in Inventory or mark affected menu items unavailable.',
         ],
       },
+      
       {
         id: 'ai_consecutive_failures',
         category: 'AI',
@@ -320,6 +322,7 @@ export class MonitoringService {
         ],
       },
     ];
+    
 
     const fallbackRatePercent =
       this.aiTotalCalls > 0
@@ -556,6 +559,7 @@ export class MonitoringService {
           status, detail, timestamp
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
+      
       .run(
         record.id,
         record.category,
