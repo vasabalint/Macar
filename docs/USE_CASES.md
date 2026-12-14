@@ -1,89 +1,104 @@
-# Macar: Formal Use Cases (Criterion 1)
+# Use cases
 
-Every use case below is implemented end-to-end across the React frontend, Express TypeScript backend, and SQLite database, and is demonstrated live in the platform UI.
+Macar has five use cases. Each one works from the screen, through the backend, to the database, and each can be shown in the live demo. Screen names below are the labels in the left menu and on the buttons.
 
----
+## UC-01: Record a sale and take the ingredients out of stock
 
-## UC-01: Process POS Order & Atomically Deplete Recipe Stock
-- **Actor:** Floor Staff (`Leyla Aliyeva`, `Elvin Mammadov`) or Manager/Admin
-- **Goal:** Record a customer dining order and atomically deduct every component recipe ingredient from inventory.
-- **Preconditions:** User is authenticated; menu items have linked recipe ingredients in SQLite.
-- **Main Steps:**
-  1. Actor opens **POS terminal** and adds one or more dishes (e.g., `2x Royal Shah Pilaf with Chestnuts`) to the order basket.
-  2. UI previews total revenue (`56.00 AZN`), estimated ingredient cost, and gross margin.
-  3. Actor clicks **Confirm sale** (`POST /api/v1/sales`).
-  4. Backend starts an atomic SQLite `BEGIN IMMEDIATE` transaction, aggregates required recipe quantities, validates `currentStock >= required`, updates `ingredients`, inserts into `sales` and `sale_items`, and commits.
-  5. Backend checks whether any ingredient dropped to `0` (Business stockout metric) and returns the exact per-ingredient deduction receipt.
-- **Error / Alternative Path:**
-  - *Insufficient Stock:* If the order requests more units than raw inventory can fulfill (e.g., `999x Royal Shah Pilaf`), the backend rejects the transaction with `409 INSUFFICIENT_STOCK`, rejects the order before writing, so zero partial deductions occur, and surfaces a toast alert in the POS terminal.
-  - *Empty Order / Bad Input:* Returns `400 VALIDATION_ERROR`.
-- **Result:** Sale revenue is persisted in SQLite, raw ingredient stock is accurately depleted, and the low-stock count beside **Inventory** in the sidebar updates.
-- **Where to Find in Demo:** Sidebar → **POS terminal** → add dishes → **Confirm sale** → open **Inventory** to see the new stock levels.
+- **Actor:** Floor staff (Leyla Aliyeva, Elvin Mammadov), or a manager.
+- **Goal:** Record what a customer ordered and remove the ingredients from stock in the same step.
+- **Before you start:** You are signed in. The dishes have recipes.
 
----
+**Main steps**
+1. Open **POS terminal** and add dishes to the order, for example 2 Royal Shah Pilaf with Chestnuts.
+2. The screen shows the total (56.00 AZN), the ingredient cost and the margin.
+3. Click **Confirm sale**.
+4. The backend works out how much of each ingredient the order needs, checks there is enough, removes it from stock and saves the sale. It does all of this as one database transaction.
+5. If any ingredient reaches zero, the monitoring system counts it as a stockout.
 
-## UC-02: Create & Manage Menu Items with Portion Food Costing
-- **Actor:** General Manager or Administrator (`Bálint Vasa`, `Basam Ismaeel`, `Bilal Hasanov`)
-- **Goal:** Create or update menu dishes with multi-ingredient recipes and evaluate food-cost percentage against the 35% threshold.
-- **Preconditions:** Authenticated user holds `manager` or `admin` role.
-- **Main Steps:**
-  1. Actor opens **Menu and recipes** and clicks **Add dish** (or **Edit** on an existing dish).
-  2. Actor enters dish name, category, selling price (AZN), description, and recipe ingredient quantities.
-  3. UI previews live food cost and gross margin; actor submits (`POST /api/v1/menu-items` or `PUT /api/v1/menu-items/:id`).
-  4. Backend validates payload types, checks normalized duplicate dish names, persists `menu_items` and `recipe_ingredients` in SQLite, and returns calculated food cost and margin metrics.
-- **Error / Alternative Path:**
-  - *Role Violation (`FR-01`):* If a `staff` user attempts `POST`, `PUT`, or `DELETE` on `/api/v1/menu-items`, the server enforces RBAC and returns `403 FORBIDDEN`.
-  - *Duplicate Dish Name:* Returns `409 CONFLICT` (case- and whitespace-insensitive).
-  - *Invalid Price or Unknown Fields:* Returns `400 VALIDATION_ERROR` with field-level `details[]`.
-- **Result:** Dish is persisted in SQLite, immediately selectable in the **POS terminal**, and flagged with an **Over 35%** badge if food cost exceeds 35%.
-- **Where to Find in Demo:** Sidebar → **Menu and recipes** → open a dish to see its recipe cost, or click **Add dish**.
+**If something goes wrong**
+- Not enough stock (for example 999 pilaf): the backend refuses the order with a 409 error. Nothing is saved and no stock is removed. A message appears on the POS screen.
+- Empty or invalid order: the backend answers with a 400 error.
 
----
+**Result:** The sale is saved, the stock is lower by the right amounts, and the low-stock count next to **Inventory** is updated.
 
-## UC-03: Record Supplier Delivery & Recalculate Weighted Average Cost
-- **Actor:** General Manager or Receiving Staff
-- **Goal:** Log an incoming supplier invoice so raw inventory increases and ingredient unit cost updates via Moving Weighted Average Cost (WAC).
-- **Preconditions:** Supplier and target ingredient exist in SQLite (`suppliers` / `ingredients`).
-- **Main Steps:**
-  1. Actor opens **Inventory** and clicks **Record Delivery**.
-  2. Actor selects supplier, ingredient (e.g., `Prime Ribeye Beef`), delivered quantity, optional unit cost, and invoice number.
-  3. Actor clicks **Save delivery** (`POST /api/v1/deliveries`).
-  4. Backend executes a SQLite transaction calculating `newUnitCost = ((existingQty * existingCost) + (incomingQty * incomingCost)) / (existingQty + incomingQty)`, updates ingredient quantity and unit cost, and inserts the delivery invoice record.
-- **Error / Alternative Path:**
-  - *Invalid Quantity (`<= 0`):* Server returns `400 VALIDATION_ERROR`; stock remains unchanged.
-  - *Missing Supplier or Ingredient:* Server returns `404 NOT_FOUND`.
-- **Result:** Ingredient stock is replenished, low-stock warnings clear when quantity exceeds safety threshold, and linked menu recipe costs update automatically.
-- **Where to Find in Demo:** Sidebar → **Inventory** → **Record Delivery** → **Deliveries** tab.
+**Where to see it:** **POS terminal**, add dishes, **Confirm sale**, then open **Inventory** to see the new stock.
 
----
+## UC-02: Add a dish and see its food cost
 
-## UC-04: Schedule Staff Shifts with Automated Overlap Conflict Detection
-- **Actor:** General Manager or Administrator
-- **Goal:** Assign work shifts to restaurant staff while preventing accidental double-booking on overlapping hours.
-- **Preconditions:** Target employee exists in `users`; actor holds `manager` or `admin` role.
-- **Main Steps:**
-  1. Actor opens **Staff shifts** and clicks **Assign shift**.
-  2. Actor picks employee, station role, date (`YYYY-MM-DD`), start time, and end time.
-  3. Domain engine (`detectShiftOverlap`) evaluates `(newStart < existEnd) && (newEnd > existStart)` for the same employee and date.
-  4. Actor submits (`POST /api/v1/shifts`); backend validates hours, verifies no overlap, and inserts the shift into SQLite.
-- **Error / Alternative Path:**
-  - *Overlapping Shift:* UI displays an immediate conflict warning banner, and the server rejects unconfirmed overlaps with `409 SHIFT_CONFLICT` unless `allowOverlap: true` is explicitly confirmed (which saves the shift marked with `hasOverlapWarning: true`).
-  - *Unauthorized Role:* `staff` user attempting to add/delete shifts receives `403 FORBIDDEN`.
-- **Result:** Shift appears on the grouped daily schedule board with clear collision status.
-- **Where to Find in Demo:** Sidebar → **Staff shifts** → **Assign shift**.
+- **Actor:** A manager or admin.
+- **Goal:** Create or change a dish with its recipe, and see its food cost compared with the 35% limit.
+- **Before you start:** You are signed in as a manager or admin.
 
----
+**Main steps**
+1. Open **Menu and recipes** and click **Add dish**. To change a dish, click its edit button.
+2. Enter the name, category, selling price in AZN, a description and the ingredient amounts.
+3. The screen shows the food cost and margin as you type.
+4. Save. The backend checks the data, makes sure the name is not already used, and saves the dish and its recipe.
 
-## UC-05: Generate Rule-Validated AI Operational Digest & Margin Recommendations
-- **Actor:** General Manager or Administrator
-- **Goal:** Produce plain-language sales/inventory summaries and quantified cost-reduction actions without exposing API keys to the browser.
-- **Preconditions:** Authenticated user holds `manager` or `admin` role. A `GEMINI_API_KEY` in the server `.env` is needed to show live Gemini output.
-- **Main Steps:**
-  1. Actor opens **AI copilot**, selects a reporting period, and clicks **Generate digest** (`POST /api/v1/ai/summary`) or **Get suggestions** (`POST /api/v1/ai/recommendations`).
-  2. Backend queries live SQLite sales, recipe margins, and low-stock items, and calls Google Gemini (configured server model) using the server-only `GEMINI_API_KEY`.
-  3. Backend validates AI output against format, length, enum, and AZN-quantification rules (`validateAISummaryOutput`, `validateAIRecommendationsOutput`).
-  4. UI displays the verified prose summary or recommendation cards alongside engine source, rule-check status, and response latency (`ms`).
-- **Error / Alternative Path:**
-  - *Missing Key, Upstream Error, or Rule Check Failure:* If `GEMINI_API_KEY` is unconfigured, Gemini times out/returns 5xx, or the LLM emits markdown code blocks / invalid JSON / missing AZN metrics, the backend logs the reason, updates AI monitoring telemetry, and safely returns deterministic SQLite-grounded heuristics.
-- **Result:** Managers receive rule-checked summaries and suggestions with the engine source and latency shown. Cloud response times vary.
-- **Where to Find in Demo:** Sidebar → **AI copilot** → **Generate digest** and **Get suggestions**. The source (Gemini Flash or built-in fallback) is shown under each result.
+**If something goes wrong**
+- A staff user tries to add, change or delete a dish: the server refuses with a 403 error.
+- The dish name already exists (capital letters and extra spaces are ignored): 409 error.
+- The price is invalid or a field is unknown: 400 error that names the field.
+
+**Result:** The dish is saved and can be sold at the POS terminal. If its food cost is over 35%, it shows an **Over 35%** badge.
+
+**Where to see it:** **Menu and recipes**. Open a dish to see its recipe costs, or click **Add dish**.
+
+## UC-03: Record a supplier delivery
+
+- **Actor:** A manager, or the staff member who receives the delivery.
+- **Goal:** Add delivered stock and update the ingredient's cost.
+- **Before you start:** The supplier and the ingredient already exist.
+
+**Main steps**
+1. Open **Inventory** and click **Record Delivery**.
+2. Choose the supplier and ingredient, then enter the quantity, the unit cost (optional) and the invoice number.
+3. Click **Save delivery**.
+4. The backend adds the quantity to stock and works out a new average cost: `(old quantity x old cost + new quantity x new cost) / (old quantity + new quantity)`. It saves the delivery with the invoice number.
+
+**If something goes wrong**
+- The quantity is zero or less: 400 error, and stock does not change.
+- The supplier or ingredient does not exist: 404 error.
+
+**Result:** Stock goes up, low-stock warnings clear once the stock is above the reorder level, and the cost of dishes that use the ingredient is recalculated.
+
+**Where to see it:** **Inventory**, **Record Delivery**, then the **Deliveries** tab.
+
+## UC-04: Assign a staff shift
+
+- **Actor:** A manager or admin.
+- **Goal:** Give someone a shift without double-booking them.
+- **Before you start:** The employee exists and you are signed in as a manager or admin.
+
+**Main steps**
+1. Open **Staff shifts** and click **Assign shift**.
+2. Pick the employee, role, date, start time and end time.
+3. The app compares the new shift with that person's other shifts on the same day. Two shifts overlap when the new one starts before the old one ends and ends after the old one starts.
+4. Save. The backend checks the hours and the overlap, then saves the shift.
+
+**If something goes wrong**
+- The shift overlaps another one: a warning appears on screen. The server refuses it with a 409 error unless the manager confirms the overlap. If they confirm, the shift is saved with an overlap warning.
+- A staff user tries to add or delete a shift: 403 error.
+
+**Result:** The shift shows on the daily schedule, with a warning if it overlaps.
+
+**Where to see it:** **Staff shifts**, then **Assign shift**.
+
+## UC-05: Get an AI summary and suggestions
+
+- **Actor:** A manager or admin.
+- **Goal:** Get a short plain-language summary of the restaurant and some ideas to cut costs.
+- **Before you start:** You are signed in as a manager or admin. For live Gemini output, the server needs a `GEMINI_API_KEY` in `.env`.
+
+**Main steps**
+1. Open **AI copilot**, choose a period, and click **Generate digest** or **Get suggestions**.
+2. The backend reads sales, recipe margins and low-stock items from the database and sends them to Gemini. The key stays on the server.
+3. The backend checks the answer against rules for format, length, allowed values and AZN amounts.
+4. The screen shows the result, where it came from, whether it passed the checks, and how long it took.
+
+**If something goes wrong**
+- There is no key, Gemini times out or returns an error, or the answer breaks a rule (for example it contains code blocks, broken JSON or no AZN figures): the backend records the failure for monitoring and returns a rule-based summary from the same database figures instead.
+
+**Result:** The manager always gets a summary. The screen says whether it came from Gemini or from the built-in fallback. Suggestions are estimates and a manager should review them.
+
+**Where to see it:** **AI copilot**, then **Generate digest** and **Get suggestions**. The source (Gemini Flash or the built-in fallback) is shown under each result.

@@ -1,32 +1,31 @@
-# Project Contributors: Team 11
+# Team 11
 
-**Course:** CSCI 3509: Introduction to Software Engineering (Fall 2026)  
-**Institution:** ADA University, School of Information Technologies and Engineering (SITE)  
-**Instructor:** Kamila Ismayilova  
-**Project:** Macar, Restaurant Operations & Analytics Platform
+**Course:** CSCI 3509, Introduction to Software Engineering (Fall 2026)
+**University:** ADA University, School of Information Technologies and Engineering (SITE)
+**Instructor:** Kamila Ismayilova
+**Project:** Macar, a restaurant operations app
 
----
+## Balint Vasa (27721)
 
-## Team Members & Responsibilities
+Product owner and business logic.
 
-### 1. Balint Vasa (Lead Business Domain Engineer & Product Owner)
-- **Student ID:** `27721`
-- **Git Author:** Balint Vasa (`vasa.balint@outlook.com`)
-- **Key Responsibilities & Deliverables:**
-  - Designed the Business Domain Engine (`foodCostEngine.ts`, `inventoryEngine.ts`, `financialEngine.ts`, `schedulingEngine.ts`) and recipe food-cost / Weighted Average Cost formulas.
-  - Built the SQLite relational database schema (`node:sqlite`), atomic POS transaction handlers, and full-stack React ↔ API store synchronization.
-  - Authored the AI feature evaluation benchmark (`evaluateAi.ts`) and business domain unit tests (`14` passing tests).
+- Wrote the business rules for food cost, average ingredient cost, stock, profit and shift scheduling (`foodCostEngine.ts`, `inventoryEngine.ts`, `financialEngine.ts`, `schedulingEngine.ts`).
+- Built the SQLite database, the sale transaction, and the link between the React app and the API.
+- Wrote the AI evaluation script (`evaluateAi.ts`) and the 14 frontend tests.
+- Git author: Balint Vasa (vasa.balint@outlook.com).
 
-### 2. Basam Abdulhakeem Ismaeel (Full-Stack Engineer & Requirements Lead)
-- **Student ID:** `18973`
-- **Key Responsibilities & Deliverables:**
-  - Defined the Functional Requirements Matrix (`FR-01`–`FR-14`) and structured Use Cases (`UC-01`–`UC-05`).
-  - Migrated and adapted the Express + TypeScript backend, menu-item CRUD routes, pagination/filtering, and server-side RBAC ownership checks.
-  - Designed resource payload schemas and Postman / `.http` integration test requests.
+## Basam Abdulhakeem Ismaeel (18973)
 
-### 3. Bilal Hasanov (DevOps, Validation & Monitoring Engineer)
-- **Student ID:** `17533`
-- **Key Responsibilities & Deliverables:**
-  - Implemented strict payload validation, normalized duplicate checks (`409 CONFLICT`), Bearer token parsing, and consistent JSON error envelopes.
-  - Developed the responsive public HTML greeting dashboard (`/api/v1/greeting`) and automated API test suites (`37` passing tests).
-  - Configured GitHub Actions CI pipeline, server-side System/Business/AI monitoring rules, and live Telegram incident alerting.
+Full-stack engineer and requirements.
+
+- Wrote the 14 functional requirements and the five use cases.
+- Moved and adapted the Express backend: menu routes, paging and filtering, and the role checks on the server.
+- Designed the request and response formats, and the Postman and `.http` request files.
+
+## Bilal Hasanov (17533)
+
+DevOps, validation and monitoring.
+
+- Wrote the input validation, the duplicate-name check (409 errors), the token handling and the consistent error replies.
+- Built the HTML greeting page (`/api/v1/greeting`) and the first backend test suite.
+- Set up the GitHub Actions pipeline, the monitoring rules for system, business and AI metrics, and the live Telegram alerts.

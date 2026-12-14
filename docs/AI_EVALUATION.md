@@ -1,47 +1,53 @@
-# Macar: AI Feature Design, Validation & Measured Evaluation (Criterion 3)
+# AI feature: what it does, why, and how we tested it
 
-## 1. Defined Task Inside a Use Case
-Inside **UC-05 (Generate Rule-Validated AI Operational Digest & Margin Recommendations)** and functional requirements **FR-10** & **FR-11**, the AI Copilot transforms raw restaurant data (POS sales totals, food-cost percentages, >35% margin alerts, and low-stock ingredients) stored in SQLite into:
-1. A **3–4 sentence plain-language operational digest** for busy restaurant managers (`POST /api/v1/ai/summary`).
-2. **Structured, quantified cost-reduction and stockout-mitigation cards** (`POST /api/v1/ai/recommendations`).
+## The task
 
-## 2. Why We Chose This Approach
-Purely unconstrained LLM calls risk hallucinated currency figures, broken JSON, or silent failures when API quotas/keys are unavailable during service. Conversely, static hardcoded text ignores live database state. Team 11 therefore implemented a **Hybrid Grounded AI + Rule-Validated Fallback Architecture**:
-- **Server-Side Security:** `GEMINI_API_KEY` lives exclusively in server `.env` (`process.env.GEMINI_API_KEY`) and is **never** sent to or stored in the React frontend.
-- **SQLite Grounding:** Prompts are constructed on the backend directly from live SQLite tables (`sales`, `menu_items`, `recipe_ingredients`, `ingredients`).
-- **Rule Validation Gate:** Every LLM response must pass deterministic format and domain rules before reaching the UI.
-- **Deterministic Heuristic Fallback:** When the key is absent, the provider fails or exceeds the 15-second request timeout, or output fails validation, the backend returns deterministic text from SQLite metrics. The separate slow-AI monitoring threshold is eight seconds.
+The AI is part of use case UC-05 (see [USE_CASES.md](./USE_CASES.md)). It takes figures from the database (sales, food cost, dishes over 35%, low-stock ingredients) and produces two things:
 
-## 3. Output Validation Rules (`backend/src/services/aiService.ts`)
-- **Summary Rules (`validateAISummaryOutput`):**
-  1. Must be a plain string between `60` and `1,400` characters.
-  2. Must not contain markdown code fences (```` ``` ````) or raw JSON prefixes (`{`, `[`).
-  3. Must reference operational/currency terminology (`AZN`, `%`, `margin`, `stock`, `sales`, or `revenue`).
-  4. Must contain at least `2` complete sentences.
-  5. At runtime, must include the supplied revenue, food-cost percentage, and gross-margin percentage. This checks key figures, not every factual claim in generated prose.
-- **Recommendations Rules (`validateAIRecommendationsOutput`):**
-  1. Must parse cleanly as a JSON array containing `2` to `5` objects.
-  2. Every object must have `type` in `['COST_REDUCTION', 'INVENTORY_SHORTAGE', 'MENU_ENGINEERING']`.
-  3. Every object must have `priority` in `['HIGH', 'MEDIUM', 'LOW']`.
-  4. `title` must be `5–140` chars; `detail` must be `20–700` chars.
-  5. `estimatedSavings` must contain quantified numeric, currency (`AZN`), or `%` impact.
+1. A short summary, 3 to 4 sentences, written for a busy manager (`POST /api/v1/ai/summary`).
+2. A few cost-saving or stock suggestions, each with a type, a priority and an estimated saving (`POST /api/v1/ai/recommendations`).
 
-## 4. Measured Test-Set Evaluation (`npm run eval:ai`)
-Executed via `backend/src/scripts/evaluateAi.ts` across **12 test scenarios** spanning operational grounding, adversarial rule rejection, and fault-tolerance fallback:
+## Why we built it this way
 
-| Metric | Measured Result | Scope |
-| :--- | :---: | :--- |
-| **Overall Benchmark Pass Rate** | **12 / 12 (100%)** | `TC-01` through `TC-12` |
-| **Operational Issue Detection Accuracy** | **4 / 4 (100%)** | Accurately identifies low-stock items, >35% high-cost dishes, 0-sales safety, and healthy baselines |
-| **Malformed / Rule-Violating Output Rejection** | **5 / 5 (100%)** | Catches code fences, ungrounded prose, broken JSON, invalid enums, and unquantified savings |
-| **Safe Fallback Recovery Rate** | **2 / 2 (100%)** | TC-10 rule failure and TC-11 simulated HTTP 503 |
-| **Valid Provider Output Acceptance** | **1 / 1** | TC-12 injected valid response |
-| **Mean Pipeline Latency (Heuristic / Validation)** | **0.6 ms** | Local 14 December 2026 run, not cloud-model latency |
-| **P95 Pipeline Latency** | **1 ms** | Measured across all 12 cases |
+A model on its own can invent numbers, return broken JSON, or fail when the key or quota runs out. Fixed text avoids those problems, but it ignores the real data. So we use both:
 
-To reproduce these numbers at any time from the repository root:
-```bash
-npm run eval:ai
-```
+- **Gemini writes the text.** The prompt is built on the server from the real database tables.
+- **Rules check the answer.** If the answer breaks a rule, it is not shown.
+- **A fallback takes over.** If there is no key, Gemini fails or takes longer than 15 seconds, or the answer fails the rules, the backend writes a plain summary from the same figures with fixed rules.
+- **The key stays on the server.** `GEMINI_API_KEY` is read from `.env` and is never sent to the browser.
 
-These are fixture-based checks, not a real-world model accuracy benchmark. Local no-key runs use heuristics and injected provider responses. A configured live Gemini request must be checked separately. Latency varies between runs. UI percentages report this documented fixture result, not continuous production accuracy. Savings remain estimates. The runtime model defaults to `gemini-flash-lite-latest`.
+The monitoring system has its own limit for slow AI calls, which is 8 seconds. That is separate from the 15 second timeout.
+
+## The rules (in `backend/src/services/aiService.ts`)
+
+**Summary**
+1. A plain string between 60 and 1,400 characters.
+2. No code fences and it must not start with `{` or `[`.
+3. It must use words about the business, such as AZN, %, margin, stock, sales or revenue.
+4. At least two full sentences.
+5. It must include the revenue, food-cost percentage and gross-margin percentage that we sent. This checks the key figures. It does not prove every other sentence is true.
+
+**Suggestions**
+1. Valid JSON: an array of 2 to 5 objects.
+2. `type` is one of `COST_REDUCTION`, `INVENTORY_SHORTAGE`, `MENU_ENGINEERING`.
+3. `priority` is one of `HIGH`, `MEDIUM`, `LOW`.
+4. `title` is 5 to 140 characters and `detail` is 20 to 700.
+5. `estimatedSavings` has a number, an AZN amount or a percentage.
+
+## Test results
+
+Run `npm run eval:ai` from the project folder. It runs 12 test scenarios from `backend/src/scripts/evaluateAi.ts`. They cover normal data, answers that break the rules, and failures.
+
+| What we measured | Result | Notes |
+| --- | --- | --- |
+| All scenarios | 12 of 12 passed | TC-01 to TC-12 |
+| Spotting operational problems | 4 of 4 | Low stock, dishes over 35%, no sales, and a healthy day |
+| Rejecting bad answers | 5 of 5 | Code fences, ungrounded text, broken JSON, wrong type or priority, and savings with no number |
+| Falling back safely | 2 of 2 | One rule failure and one simulated HTTP 503 |
+| Accepting a good answer | 1 of 1 | A valid answer is let through |
+| Average time for the checks | 0.6 ms | Local run on 14 December 2026. This is not the time Gemini takes |
+| Slowest time (95th percentile) | 1 ms | Across all 12 scenarios |
+
+## What these numbers do not show
+
+The scenarios are fixed examples with made-up provider answers, so they do not measure how accurate Gemini is in real use. A live Gemini call has to be checked separately, and the screen shows the source of every answer so you can see it. Speed varies from run to run. Savings are estimates for a manager to review. The default model is `gemini-flash-lite-latest`.

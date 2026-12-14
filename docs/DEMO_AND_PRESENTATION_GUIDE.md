@@ -1,41 +1,49 @@
-# Macar: nine-minute presentation and demo
+# Presentation and demo guide
 
-Target nine minutes, leaving one minute before the rubric's ten-minute cutoff. Everyone speaks. No restarts during the demonstration.
+The limit is 10 minutes, so we plan for 9. All three of us speak. We do not restart anything during the demo.
+
+The order follows the rubric: problem, use cases, system, AI, monitoring, then the live demo.
 
 ## Before the presentation
 
-1. Follow README setup on the final-project branch. Run npm test, npm run eval:ai, and npm run build. Current checks: 60 backend tests, 14 frontend domain tests, 12 fixture scenarios.
-2. Start backend on 3000 and frontend on 5173. Open the application and /api/v1/greeting.
-3. Check /api/v1/health. Sign in with email and password. Choosing a header account requires that account's password.
-4. Configure server .env with GEMINI_API_KEY and the Telegram bot token/chat ID. Run a provider request beforehand and confirm source=gemini. Test an alert yourself and confirm its message actually arrives. A configured key, an audit row, or mock_delivered alone does not prove receipt.
-5. Prepare the Telegram conversation on a phone or another visible window. Have the seeded manager/staff demo credentials from README ready. Use a separate staff browser session if switching would waste time.
-6. Keep the dataset ready. POS quantities are editable, so an insufficient-stock order does not require hundreds of clicks. Set up any test data before the timed demonstration.
-7. The first visit to http://localhost:5173 shows the burger landing page, which loads video and fonts from the internet. Open it once before the timed demo. If the connection is weak, add ?skipintro to the address or sign in beforehand. Never restart the servers once the demo has started.
+1. Set up the project from the README. Run `npm test`, `npm run eval:ai` and `npm run build`. Expect 60 backend tests, 14 frontend tests and 12 AI scenarios.
+2. Start the backend (port 3000) and the frontend (port 5173). Open the app and `/api/v1/greeting`.
+3. Check `/api/v1/health`.
+4. Put `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in `.env`. Generate one AI digest and check that it says Gemini as the source. Send one test alert and check that the message really arrives in Telegram. A saved alert or a `mock_delivered` status does not prove that.
+5. Keep the Telegram chat open on a phone or in a second window.
+6. Open one browser window signed in as staff and one as a manager, so we do not waste time switching.
+7. The first visit to http://localhost:5173 shows the burger landing page. It loads video and fonts from the internet, so open it once before the timed demo. If the connection is weak, add `?skipintro` to the address or sign in beforehand.
+8. In the POS terminal you can type the quantity, so the 999 test does not need hundreds of clicks. Set up any test data before the clock starts.
+9. Never restart the servers once the demo has started. Do not type a wrong password five times for one account. That pauses sign-in for 15 minutes. If it happens, restart the backend before you start.
 
-## Timed delivery
+## Who says what
 
-| Time | Speaker | Content |
+| Time | Speaker | What we cover |
 | --- | --- | --- |
-| 0:00-0:45 | Basam | Problem: separate sales, recipe, stock, and scheduling records make restaurant operations hard to coordinate. Explain Macar without unsupported percentage-loss claims. |
-| 0:45-1:30 | Basam | Show the five use cases. Identify actors, goals, one alternative path, and the matching application screen. |
-| 1:30-3:00 | Balint | Explain React, Express, SQLite, the 11-table schema, recipe costing, and atomic sale writes. Show the architecture and database diagrams when the deck is ready. |
-| 3:00-4:00 | Balint | Explain the AI task, server-only key, rules, and fallback. The default model is gemini-flash-lite-latest. Report 12/12 fixture scenarios, not general model accuracy. The two injected recovery cases pass; a third case verifies valid output acceptance. |
-| 4:00-5:00 | Bilal | Explain five monitoring cards across system, business, and AI. Show threshold, reason, and response steps. Clarify that the latency card uses recent request measurements and the database counter checks the health route. |
-| 5:00-6:30 | Basam | Live POS demo: staff records two pilaf portions; show ingredient deductions and updated inventory. Set quantity to 999 and show insufficient-stock rejection without a partial sale. Show a staff restriction. |
-| 6:30-7:30 | Balint | Live manager demo: recipe cost flag, delivery/WAC, shift conflict. Generate an AI digest. Use All Recorded Sales for the seeded dataset; date windows use UTC and current stock warnings remain current. |
-| 7:30-8:45 | Bilal | Trigger a labeled incident simulation. Show the audit record's metric/value/threshold and the actual received Telegram notification. Select Reset to healthy. An audit row marked mock_delivered must be described as a simulation and leaves the live receipt requirement incomplete. |
-| 8:45-9:00 | Bilal | State verified checks and the remaining prototype limits. Finish and invite questions. |
+| 0:00 to 0:45 | Basam | The problem: sales, recipes, stock and shifts are kept in separate places, so a restaurant is hard to run. Say what Macar does. No made-up loss figures. |
+| 0:45 to 1:30 | Basam | The five use cases. For each one, say who uses it, the goal, one error path, and which screen shows it. |
+| 1:30 to 3:00 | Balint | The system: React, Express and SQLite, the 12 tables, recipe costing, and how a sale is saved in one transaction. Show the architecture diagram. |
+| 3:00 to 4:00 | Balint | The AI: the task, why we check the output, the key staying on the server, and the fallback. Say that the 12 of 12 result comes from fixed test scenarios and is not live accuracy. |
+| 4:00 to 5:00 | Bilal | The five monitored metrics. For each, say the limit and the reason, and show the response steps. |
+| 5:00 to 6:30 | Basam | Live POS demo. As staff, sell two pilaf portions and show the stock going down. Try 999 and show that the sale is refused and nothing changes. Show something staff cannot do. |
+| 6:30 to 7:30 | Balint | Live manager demo. Show the cost warning on a dish, record a delivery, show a shift overlap warning, and generate an AI digest for "all recorded sales". |
+| 7:30 to 8:45 | Bilal | Trigger an alert from the Monitoring page. Show the saved alert with its metric, value and threshold, then show the message that arrived in Telegram. Click **Reset to healthy**. If an alert says `mock_delivered`, say it is a simulation. |
+| 8:45 to 9:00 | Bilal | Sum up what we checked and what is still limited. Ask for questions. |
 
-## Accurate statements
+## Statements we can make safely
 
-- SQLite is the real persistent database. It is allowed by the instructor. There is no JSON-file database.
-- Unavailable dishes cannot be sold. Dishes with historical sales cannot be deleted; managers can mark them unavailable instead.
-- Invalid calendar dates and nonboolean overlap overrides are rejected by the server.
-- Summary rules check format and key financial figures. They do not prove every sentence is factual. Savings are suggestions.
-- Eight seconds is the slow-AI alert threshold. The provider request timeout is fifteen seconds.
-- The UI benchmark percentages describe documented fixture results. They are not live production accuracy measurements.
-- Demo accounts and passwords are seeded for the course. Passwords are stored as salted hashes and every sign-in gets a random session token that expires after 8 hours. Five wrong passwords for one account pause sign-in for 15 minutes (in-memory, so a server restart clears it). Larger-scale deployment hardening is future work.
+- SQLite is the real database, and the instructor allows it. Nothing is stored in JSON files.
+- A dish that is marked unavailable cannot be sold. A dish that has been sold before cannot be deleted. Mark it unavailable instead.
+- The server rejects dates that do not exist and overlap settings that are not true or false.
+- The AI summary rules check the format and the key figures. They do not prove that every sentence is true. Savings are suggestions.
+- 8 seconds is the limit for a slow AI alert. The request itself times out after 15 seconds.
+- The AI percentages come from the fixed test scenarios. They are not accuracy in real use.
+- The demo passwords are only for the course. Passwords are stored as salted hashes. Each sign-in gets a random token that lasts 8 hours. Five wrong passwords for one account pause sign-in for 15 minutes, and a server restart clears that. Hardening for a larger deployment is future work.
 
-## Final evidence still required
+## Still to do before we present
 
-A live Gemini success, an actually received notification, a timed all-member rehearsal without restarts, a final claim-by-claim slide review, and submission of the one-page disclosure. These cannot be established by a script or a test count alone.
+- Check that a live Gemini answer shows on the screen.
+- Check that a Telegram alert really arrives.
+- Practice the whole thing once, all three of us, in under 10 minutes and without restarting.
+- Check each claim on the slides against what the demo shows.
+- Submit the one-page AI-use disclosure.

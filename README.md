@@ -1,154 +1,159 @@
-# Macar: Full-Stack Restaurant Operations & Analytics Platform
+# Macar
 
-[![Node.js](https://img.shields.io/badge/Node.js-24+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Gemini](https://img.shields.io/badge/Gemini-server%20integration-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![Telegram](https://img.shields.io/badge/Telegram-Bot%20Alerts-2CA5E0?logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
+Macar is a web app for running a restaurant. It keeps sales, recipes, stock, deliveries, staff shifts and costs in one place. When you sell a dish, the ingredients come out of stock and the food cost is worked out for you. An AI assistant writes a short summary of how the restaurant is doing, and Telegram messages warn the team when something goes wrong.
 
-**Course:** CSCI 3509: Intro to Software Engineering (Fall 2026)  
-**Institution:** ADA University, School of Information Technologies and Engineering (SITE)  
-**Instructor:** Kamila Ismayilova  
-**Team 11:**
-- **Balint Vasa** (`27721`)
-- **Basam Abdulhakeem Ismaeel** (`18973`)
-- **Bilal Hasanov** (`17533`)
+This is the final project for CSCI 3509, Intro to Software Engineering (Fall 2026) at ADA University. Instructor: Kamila Ismayilova.
 
----
+**Team 11**
+- Balint Vasa (27721)
+- Basam Abdulhakeem Ismaeel (18973)
+- Bilal Hasanov (17533)
 
-## Executive Summary
+## What it does
 
-**Macar** is an integrated full-stack restaurant operations and analytics platform built with **React + TypeScript + Vite**, an **Express + TypeScript** REST API, and an embedded **SQLite** relational database (`node:sqlite`). It connects front-of-house POS sales directly to back-of-house inventory depletion, recipe food-cost calculation, supplier deliveries, shift conflict detection, operating P&L analytics, server-side AI insights, and live Telegram monitoring alerts.
+- **POS terminal:** staff record a sale. Stock goes down by the exact recipe amounts. If there is not enough stock, the sale is refused and nothing changes.
+- **Menu and recipes:** managers build dishes from ingredients and see the food cost and margin. Dishes over 35% food cost get a warning.
+- **Inventory:** stock levels, suppliers and deliveries. A delivery adds stock and updates the average cost.
+- **Staff shifts:** managers assign shifts. The app warns about overlapping shifts for the same person.
+- **Overview and P&L:** sales, food cost, expenses and profit.
+- **AI copilot:** a plain-language summary and cost-saving suggestions, written by Gemini and checked by rules.
+- **Monitoring and alerts:** five metrics are watched. When one passes its limit, an alert is saved and sent to Telegram.
 
----
+## How to set it up
 
-## Setup From Scratch
+You need Node.js 24 or newer, npm and Git. There is nothing else to install. The database is SQLite and it comes with Node.
 
-### Prerequisites
-- **Node.js 24+** (uses built-in `node:sqlite`; no separate database install needed)
-- **npm** and **Git**
+**1. Get the code and make your settings file**
 
-### 1. Clone & Configure Environment
 ```bash
 git clone https://github.com/vasabalint/Macar.git
 cd Macar
 cp .env.example .env
 ```
-In PowerShell, use `Copy-Item .env.example .env`. Keep `.env` private. Add `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` for live provider calls and Telegram delivery. Without them, the application uses heuristic summaries and simulated alerts. Those modes do not prove live integration or notification receipt. The Gemini model defaults to `gemini-flash-lite-latest` and can be overridden with `GEMINI_MODEL`.
 
-Final-project development belongs on `main`. Assignment 2 is preserved at [`assignment2-rest-api-for-kamila`](https://github.com/vasabalint/Macar/tree/assignment2-rest-api-for-kamila).
+On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-### 2. Install Dependencies
+The app runs without any keys. To use the real services, open `.env` and fill in:
+
+- `GEMINI_API_KEY` for live AI summaries. Without it the app uses its built-in fallback text.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for real Telegram alerts. Without them, alerts are only saved in the app and marked as simulated.
+
+Keep `.env` private. It is already in `.gitignore`, so Git will not upload it.
+
+**2. Install the packages**
+
 ```bash
 npm run install:all
 ```
-*(On Windows PowerShell if `npm.ps1` execution policy is restricted, use `npm.cmd` instead of `npm`, or double-click `start_macar.bat`.)*
 
-### 3. Run Both Backend & Frontend
-- **Windows 1-Click Launch:** Double-click [`start_macar.bat`](./start_macar.bat) (launches Backend on `:3000` and Frontend on `:5173`).
-- **Manual (Two Terminals):**
-  ```bash
-  # Terminal 1: Express + SQLite Backend (http://localhost:3000)
-  npm run dev:backend
+**3. Start the app**
 
-  # Terminal 2: React + Vite Frontend (http://localhost:5173)
-  npm run dev:frontend
-  ```
-
-### Key URLs & Demo Accounts
-- **Web Application:** `http://localhost:5173`
-- **Public API Greeting & Examples:** `http://localhost:3000/api/v1/greeting`
-- **API Health & SQLite Readiness:** `http://localhost:3000/api/v1/health`
-
-Demo accounts seeded automatically in SQLite (`backend/data/macar.sqlite`):
-- **Admin (`admin`):** `balint@macar.az` / `macar-admin`
-- **Manager (`manager`):** `basam@macar.az` / `macar-manager`
-- **Manager (`manager`):** `bilal@macar.az` / `macar-manager`
-- **Staff (`staff`):** `leyla@macar.az` / `macar-staff`
-
-The application opens a sign-in screen. Enter an account's email and password. Choosing another user in the header opens a credential form; it does not grant access without a password. Use Sign out to end the browser session. Passwords are stored as salted scrypt hashes. Every sign-in creates a new random session token that expires after 8 hours, and Sign out ends it on the server. The seeded demo passwords above are for the course demonstration only. A database created before this change is upgraded automatically the first time the server starts, and everyone has to sign in again.
-
----
-
-## Automated Tests & AI Benchmark
+Open two terminals in the project folder.
 
 ```bash
-# Run 60 backend tests and 14 frontend domain tests
+# Terminal 1: backend, http://localhost:3000
+npm run dev:backend
+```
+
+```bash
+# Terminal 2: frontend, http://localhost:5173
+npm run dev:frontend
+```
+
+On Windows you can double-click `start_macar.bat` instead. It starts both.
+
+Then open http://localhost:5173. The first visit shows a short landing page. It loads its video and fonts from the internet, so it needs a connection. Add `?skipintro` to the address to skip it.
+
+You can also check that the backend is running at http://localhost:3000/api/v1/health.
+
+## Demo accounts
+
+These are created automatically in the database the first time the backend starts.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | balint@macar.az | macar-admin |
+| Manager | basam@macar.az | macar-manager |
+| Manager | bilal@macar.az | macar-manager |
+| Staff | leyla@macar.az | macar-staff |
+| Staff | elvin@macar.az | macar-staff |
+
+Staff can record sales and deliveries and look at menus, stock and shifts. They cannot change menus, shifts or expenses, and the server refuses their requests to the AI and monitoring routes. The server checks this on every request, not only in the browser.
+
+Passwords are stored as salted hashes, never as plain text. Each sign-in gets a new random token that expires after 8 hours. Five wrong passwords for one account pause sign-in for 15 minutes. These demo passwords are only for the course.
+
+## Tests
+
+```bash
+# 60 backend tests and 14 frontend tests
 npm test
 
-# Run the 12-scenario AI output validation & fallback evaluation suite
+# the 12-scenario AI check
 npm run eval:ai
 
-# Compile production TypeScript builds for both backend and frontend
+# build both parts for production
 npm run build
 ```
 
----
+The same checks run on GitHub through `.github/workflows/ci.yml`.
 
-## System Architecture
+## How it fits together
 
 ```text
-React + TypeScript + Vite (:5173)
-        │  /api/v1/* (Bearer Token Auth)
-        ▼
-Express + TypeScript Backend (:3000)
-  ├── Middleware: Telemetry (Latency/5xx), JSON Parser (100KB), Bearer Auth & RBAC (401/403)
-  ├── Domain Layer: Food Costing (>35% Flag), Weighted Average Cost, Shift Overlap, P&L
-  ├── AI Service: Server-only GEMINI_API_KEY + Rule Validator + Heuristic Fallback
-  ├── Monitoring Service: System + Business + AI Thresholds ──► Telegram Bot API
-  └── Relational SQLite (node:sqlite): 11 tables with PK, FK, UNIQUE, CHECK & ACID Transactions
+React app (port 5173)
+   |  calls /api/v1/... with a login token
+   v
+Express backend (port 3000)
+   |-- checks the token and the user's role
+   |-- validates every request
+   |-- business rules: food cost, average cost, shift overlap, profit
+   |-- AI service: calls Gemini from the server, checks the answer, falls back if needed
+   |-- monitoring: watches five metrics and sends Telegram alerts
+   v
+SQLite database: 12 tables with keys and constraints
 ```
 
----
+The Gemini key and the Telegram token only live on the server. The browser never sees them.
 
-## Rubric & Project Documentation Index
+## Project documents
 
-- **Formal Use Cases (Criterion 1):** [`docs/USE_CASES.md`](./docs/USE_CASES.md) (`UC-01` to `UC-05` with actors, steps, error paths, results, and demo locations)
-- **REST API Reference (Criterion 2):** [`API.md`](./API.md), [`backend/examples/requests.http`](./backend/examples/requests.http), [`backend/postman_collection.json`](./backend/postman_collection.json)
-- **AI Feature Evaluation (Criterion 3):** [`docs/AI_EVALUATION.md`](./docs/AI_EVALUATION.md) (`12/12` test-set pass rate, rule checks, off-frontend key policy)
-- **Monitoring & Incident Runbook (Criterion 4):** [`docs/MONITORING_RUNBOOK.md`](./docs/MONITORING_RUNBOOK.md) (System, Business, and AI metrics, threshold justifications, response playbooks)
-- **10-Min Presentation & Demo Script (Criterion 5):** [`docs/DEMO_AND_PRESENTATION_GUIDE.md`](./docs/DEMO_AND_PRESENTATION_GUIDE.md)
-- **AI-Use Disclosure (Criterion 6):** [`AI_USE_DISCLOSURE.md`](./AI_USE_DISCLOSURE.md)
-- **Team Contributions:** [`CONTRIBUTORS.md`](./CONTRIBUTORS.md)
+| Document | What is in it |
+| --- | --- |
+| [docs/USE_CASES.md](./docs/USE_CASES.md) | The five use cases, with actor, goal, steps, error path, result and where to see each in the demo |
+| [API.md](./API.md) | Every API route, plus ready-made requests in [backend/examples/requests.http](./backend/examples/requests.http) and [backend/postman_collection.json](./backend/postman_collection.json) |
+| [docs/AI_EVALUATION.md](./docs/AI_EVALUATION.md) | What the AI does, why we built it this way, the checks, and the test results |
+| [docs/MONITORING_RUNBOOK.md](./docs/MONITORING_RUNBOOK.md) | The five metrics, their limits and reasons, and what to do when each alert fires |
+| [docs/DEMO_AND_PRESENTATION_GUIDE.md](./docs/DEMO_AND_PRESENTATION_GUIDE.md) | Who says what in the 9-minute presentation, and the checklist before it |
+| [AI_USE_DISCLOSURE.md](./AI_USE_DISCLOSURE.md) | The one-page list of AI tools we used |
+| [CONTRIBUTORS.md](./CONTRIBUTORS.md) | What each team member did |
+| [PROJECT_PROPOSAL_FILLED.md](./PROJECT_PROPOSAL_FILLED.md) | The original project proposal |
 
----
-
-## Repository Structure
+## Folder layout
 
 ```text
-TEAM PROJECT/
-├── .github/workflows/ci.yml        # Automated CI: Backend tests, AI eval, Frontend build & domain tests
-├── .env.example                    # Server environment template (no real secrets committed)
-├── AI_USE_DISCLOSURE.md            # 1-page AI-use disclosure
-├── API.md                          # REST API v1 contract documentation
-├── CONTRIBUTORS.md                 # Team 11 members, Student IDs & contributions
-├── PROJECT_PROPOSAL_FILLED.md      # Course project proposal (FR-01 to FR-14)
-├── start_macar.bat                 # Windows 1-click full-stack launcher
-├── docs/
-│   ├── USE_CASES.md                # 5 structured use cases (UC-01 to UC-05)
-│   ├── AI_EVALUATION.md            # AI rationale, validation rules & benchmark results
-│   ├── MONITORING_RUNBOOK.md       # System/Business/AI metrics & response steps
-│   └── DEMO_AND_PRESENTATION_GUIDE.md
+Macar/
+├── .github/workflows/ci.yml   runs the tests on every push
+├── .env.example               settings template, no real secrets
+├── start_macar.bat            starts both parts on Windows
+├── docs/                      use cases, AI evaluation, runbook, demo guide
 ├── backend/
 │   ├── src/
-│   │   ├── config/env.ts           # .env loader
-│   │   ├── db/                     # SQLite schema (PK/FK/CHECK), seed & queries
-│   │   ├── domain/                 # Shared food cost, WAC & scheduling domain logic
-│   │   ├── middleware/             # Bearer auth, RBAC, 405 Allow & error envelopes
-│   │   ├── routes/                 # Greeting, Auth, Menu CRUD, Inventory, Sales, Shifts, Expenses, AI, Monitoring
-│   │   ├── services/               # Server AI service, Monitoring engine & Telegram dispatcher
-│   │   ├── validation/             # Strict payload & query validators
-│   │   ├── views/                  # Responsive HTML greeting page + endpoint examples
-│   │   └── scripts/evaluateAi.ts   # 12-scenario AI benchmark script
-│   ├── tests/                      # API, SQLite, RBAC, AI and monitoring regression tests
-│   └── examples/requests.http
+│   │   ├── config/            reads .env
+│   │   ├── db/                database tables, sample data, queries
+│   │   ├── domain/            food cost, average cost, shift overlap rules
+│   │   ├── middleware/        login check, roles, error replies
+│   │   ├── routes/            one file per part of the API
+│   │   ├── services/          AI, monitoring, Telegram, sessions
+│   │   ├── utils/             password hashing, login limit, reply helpers
+│   │   ├── validation/        checks for incoming data
+│   │   ├── views/             the HTML greeting page
+│   │   └── scripts/           the AI evaluation script
+│   ├── tests/                 backend tests
+│   └── examples/              sample API requests
 └── frontend/
+    ├── public/landing.html    the landing page
     └── src/
-        ├── business/               # Pure domain logic + 14 passing unit tests
-        ├── components/             # React UI views (Dashboard, POS, Inventory, Menu, Shifts, P&L, AI, Monitoring, Use Cases)
-        └── services/               # Authenticated REST API store & service clients
+        ├── business/          calculations, with 14 unit tests
+        ├── components/        the screens
+        └── services/          talks to the API
 ```
-

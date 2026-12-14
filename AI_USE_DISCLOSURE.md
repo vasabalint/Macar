@@ -2,22 +2,22 @@
 
 CSCI 3509, Fall 2026. Bilal Hasanov (17533), Basam Abdulhakeem Ismaeel (18973), Balint Vasa (27721).
 
-## Tools and where they were used
+## AI tools we used and where
 
-| Tool | Use |
+| Tool | Where we used it |
 | --- | --- |
-| Antigravity | Full-stack integration, SQLite setup, React and API wiring, and integration-test assistance. |
-| Claude (chat and Claude Code) | Architecture review, domain formulas, and validation review. Later work in Claude Code: the light and dark interface redesign, plain-language interface copy, the landing-page scroll animation, password hashing and expiring session tokens, Telegram bot setup, updates to the documentation, and the tests for these changes. |
-| ChatGPT / Codex | Repository inspection, rubric review, study notes, presentation preparation, migration into the original repository, and focused fixes for login, data integrity, validation, reporting, monitoring, and tests. |
-| Google Gemini | Documentation and boilerplate assistance. The application also calls Gemini from the server to write sales summaries and cost suggestions (default model gemini-flash-lite-latest). |
-| AI video generator | The burger video clips on the landing page were pre-rendered with an AI tool and are used as supplied. |
+| Antigravity | Putting the whole app together, setting up SQLite, connecting React to the API, and help with integration tests. |
+| Claude (chat and Claude Code) | Reviewing the architecture, the cost formulas and the validation. In Claude Code: the light and dark redesign, the plain-language text in the interface, the landing page animation, password hashing, login sessions and the sign-in limit, the Telegram bot setup, the documents, and the tests for these changes. |
+| ChatGPT / Codex | Reading through the repository, checking against the rubric, study notes, preparing the presentation, moving the code into the original repository, and fixes for login, data checks, validation, reports, monitoring and tests. |
+| Google Gemini | Help with documents and boilerplate code. The app also calls Gemini from the server to write the sales summary and cost suggestions (model `gemini-flash-lite-latest`). |
+| AI video generator | The burger video clips on the landing page were made with an AI tool. We use them as they came. |
 
-## How outputs were checked
+## How we checked the output
 
-Every change was reviewed by a team member before it was committed. TypeScript compilation and production builds check the frontend and backend contracts. The suite contains 60 backend tests, 14 frontend domain tests and a separate 12-scenario AI evaluation. They cover authentication, role restrictions, hashed passwords, session expiry, the sign-in rate limit, validation, stock deductions, shift conflicts, database constraints, monitoring counts, and AI validation and fallback. We also ran the application in a browser, signed in with each role, and sent a live Telegram alert to confirm receipt.
+A team member read every change before it was committed. The TypeScript compiler and the production builds check that the frontend and backend fit together. We have 60 backend tests, 14 frontend tests and a separate 12-scenario AI evaluation. They cover login, roles, hashed passwords, session expiry, the sign-in limit, validation, stock changes, shift overlaps, database constraints, monitoring counts, and the AI checks and fallback. We also ran the app in a browser, signed in with each role, and sent a real Telegram alert to confirm that it arrived.
 
-At runtime, Gemini output must pass format checks, recommendation type and length rules, numeric savings requirements, and key summary-figure checks. If a check fails or Gemini is unavailable, a rule-based summary is returned. These checks do not prove that every generated sentence or savings estimate is correct, so managers must review recommendations.
+While the app runs, Gemini's answers must pass rules for format, suggestion type and length, savings that include a number, and the key figures in the summary. If a rule fails or Gemini is not available, the app shows a rule-based summary instead. These rules do not prove that every sentence or savings estimate is right, so a manager should review the suggestions.
 
-## Limits and responsibility
+## Limits
 
-The AI evaluation uses fixed test scenarios and simulated provider responses, so it does not measure live Gemini accuracy. API keys and the Telegram token stay in server environment variables and are excluded from Git. Seeded demo passwords are for demonstration only. Each team member has verified these descriptions and understands the submitted code, and the team remains responsible for all submitted material.
+Our AI evaluation uses fixed test scenarios and made-up provider answers, so it does not measure how accurate live Gemini is. API keys and the Telegram token are kept in server settings and are not uploaded to Git. The demo passwords are only for the demo. Each of us has checked these statements and understands the code we are submitting, and we are responsible for everything we hand in.

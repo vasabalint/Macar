@@ -1,31 +1,26 @@
-## 📋 Pull Request Summary
+## What does this change do?
 
-### 🎯 What does this PR accomplish?
-<!-- Brief 1-2 sentence description of the change -->
+<!-- One or two sentences. -->
 
-### 🔗 Related Functional Requirements
-<!-- Check all that apply -->
-- [ ] FR-01: User Authentication & Role-Based Access Control
-- [ ] FR-02: Ingredient Record Management
-- [ ] FR-03: Supplier Directory & Stock Delivery Intake
-- [ ] FR-04: Menu Item & Recipe Linking
-- [ ] FR-05: Real-Time Food Cost & Gross Margin Computation
-- [ ] FR-06: Atomic POS Stock Depletion
-- [ ] FR-07: Low-Stock Warnings & Alerts
-- [ ] FR-08: Staff Shift Scheduling
-- [ ] FR-09: Financial & Performance Analytics Dashboard
-- [ ] FR-10: AI Plain-Language Summaries
-- [ ] FR-11: AI Cost-Reduction Recommendations
-- [ ] FR-12: Shift Overlap & Double-Booking Detection
-- [ ] FR-13: Operating Expense Tracking & P&L
-- [ ] FR-14: DevOps Telegram Alerting (Section 4)
+## Which requirements does it touch?
 
----
+- [ ] FR-01 Login and roles
+- [ ] FR-02 Ingredients
+- [ ] FR-03 Suppliers and deliveries
+- [ ] FR-04 Menu items and recipes
+- [ ] FR-05 Food cost and margin
+- [ ] FR-06 Stock removal on sale
+- [ ] FR-07 Low-stock warnings
+- [ ] FR-08 Staff shifts
+- [ ] FR-09 Dashboard and charts
+- [ ] FR-10 AI summaries
+- [ ] FR-11 AI cost-saving suggestions
+- [ ] FR-12 Shift overlap check
+- [ ] FR-13 Expenses and P&L
+- [ ] FR-14 Monitoring and Telegram alerts
 
-### 🧪 Testing & Verification
-- [ ] Automated unit tests pass locally (`npm test`)
-- [ ] Production build succeeds without TypeScript errors (`npm run build`)
-- [ ] Verified manually in local browser (`npm run dev`)
+## How did you check it?
 
-### 👥 Reviewers
-@basam-ismaeel @bilal-hasanov @balint-vasa
+- [ ] `npm test` passes
+- [ ] `npm run build` works with no errors
+- [ ] I tried it in the browser (`npm run dev:backend` and `npm run dev:frontend`)

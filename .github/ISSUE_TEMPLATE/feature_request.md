@@ -1,20 +1,23 @@
 ---
-name: Feature Request / Requirement
-about: Propose a functional requirement implementation or platform enhancement
+name: Feature request
+about: Suggest a new requirement or an improvement
 title: '[FEAT]: '
 labels: enhancement, agile-backlog
 assignees: ''
 ---
 
-### 📌 User Story
-**As a** [Restaurant Manager / Staff / Admin]  
-**I want to** [action / capability]  
-**So that** [business benefit / outcome]
+## User story
 
-### 🎯 Functional Requirement ID
-- [ ] FR-01 .. FR-14 (Specify ID: e.g., FR-05)
+As a (restaurant manager, staff member or admin),
+I want to (do something),
+so that (the benefit).
 
-### ✅ Acceptance Criteria
-- [ ] Criterion 1
-- [ ] Criterion 2
-- [ ] Automated tests added
+## Requirement
+
+Which requirement is this? For example FR-05. Write "new" if it is not in the list.
+
+## It is done when
+
+- [ ] First thing that must work
+- [ ] Second thing that must work
+- [ ] Tests are added
