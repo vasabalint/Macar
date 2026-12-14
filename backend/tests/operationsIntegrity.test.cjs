@@ -1,6 +1,27 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { serve } = require('./helpers/http.cjs');
+const { createDatabase } = require('../dist/db/database.js');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+test('SQLite persists data after reopening and enforces relational constraints', (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'macar-persistence-'));
+  const file = path.join(directory, 'test.sqlite');
+  let db = createDatabase(file);
+  t.after(() => {
+    db.close();
+    for (const suffix of ['', '-wal', '-shm']) fs.rmSync(file + suffix, { force: true });
+    fs.rmdirSync(directory);
+  });
+  db.prepare('INSERT INTO expenses (id, date, category, amount, description) VALUES (?, ?, ?, ?, ?)').run('persisted', '2026-12-14', 'Utilities', 25, 'Persistence check');
+  assert.throws(() => db.prepare('UPDATE ingredients SET quantity = -1 WHERE id = ?').run('ing-1'), /CHECK/);
+  assert.throws(() => db.prepare('UPDATE ingredients SET supplier_id = ? WHERE id = ?').run('missing-supplier', 'ing-1'), /FOREIGN KEY/);
+  db.close();
+  db = createDatabase(file);
+  assert.equal(db.prepare('SELECT amount FROM expenses WHERE id = ?').get('persisted').amount, 25);
+});
 
 test('deleting a sold dish preserves its historical sale lines', async (t) => {
   const request = await serve(t);
