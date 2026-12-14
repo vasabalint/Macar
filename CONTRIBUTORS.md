@@ -1,9 +1,9 @@
-# Project Contributors — Team 11
+# Project Contributors: Team 11
 
 **Course:** CSCI 3509: Introduction to Software Engineering (Fall 2026)  
 **Institution:** ADA University, School of Information Technologies and Engineering (SITE)  
 **Instructor:** Kamila Ismayilova  
-**Project:** Macar — Restaurant Operations & Analytics Platform
+**Project:** Macar, Restaurant Operations & Analytics Platform
 
 ---
 

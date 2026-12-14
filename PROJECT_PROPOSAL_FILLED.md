@@ -11,9 +11,9 @@
 
 **Team Number:** Team 11  
 **Team Members:**
-- **Basam Abdulhakeem Ismaeel** — *Software Architect & Full-Stack Engineer*
-- **Balint Vasa** — *Product Owner & Frontend Specialist*
-- **Bilal Hasanov** — *DevOps, Data Modeler & Systems Integration Engineer*
+- **Basam Abdulhakeem Ismaeel**, *Software Architect & Full-Stack Engineer*
+- **Balint Vasa**, *Product Owner & Frontend Specialist*
+- **Bilal Hasanov**, *DevOps, Data Modeler & Systems Integration Engineer*
 
 **Date of Submission:** October 20, 2026  
 

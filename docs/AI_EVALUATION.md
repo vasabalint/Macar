@@ -1,4 +1,4 @@
-# Macar — AI Feature Design, Validation & Measured Evaluation (Criterion 3)
+# Macar: AI Feature Design, Validation & Measured Evaluation (Criterion 3)
 
 ## 1. Defined Task Inside a Use Case
 Inside **UC-05 (Generate Rule-Validated AI Operational Digest & Margin Recommendations)** and functional requirements **FR-10** & **FR-11**, the AI Copilot transforms raw restaurant data (POS sales totals, food-cost percentages, >35% margin alerts, and low-stock ingredients) stored in SQLite into:

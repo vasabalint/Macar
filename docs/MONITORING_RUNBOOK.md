@@ -1,4 +1,4 @@
-# Macar — Monitoring, Alerting & Incident Response Runbook (Criterion 4)
+# Macar: Monitoring, Alerting & Incident Response Runbook (Criterion 4)
 
 ## 1. Monitored Metrics Across All 3 Categories
 
@@ -55,4 +55,4 @@ Example payload:
 ### E. `[AI]` AI Failures & Latency (`>= 3 failures or > 8000 ms`)
 1. Check `GET /api/v1/ai/status` to confirm the deterministic heuristic fallback is actively protecting manager workflows.
 2. Verify `GEMINI_API_KEY` validity and quota limits in Google AI Studio.
-3. Rotate the server `.env` key if expired, then click **Restore Nominal Telemetry** in **Monitoring & Alerts**.
+3. Rotate the server `.env` key if expired, then click **Reset to healthy** in **Monitoring and alerts**.
