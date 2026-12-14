@@ -14,6 +14,7 @@ export const PosSalesView: React.FC<{ setTab: (t: string) => void }> = ({ setTab
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
+  const isStaff = currentUser.role === 'staff';
 
   const categories = ['All', 'Main Course', 'Appetizer', 'Dessert', 'Beverage'];
 
@@ -177,11 +178,17 @@ export const PosSalesView: React.FC<{ setTab: (t: string) => void }> = ({ setTab
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-ink/[0.06] flex items-center justify-between">
-                  <div className="text-xs font-mono text-ink-3 flex items-center gap-2">
-                    <span>Cost: ₼{(dish.estimatedFoodCost || 0).toFixed(2)}</span>
-                    <span>•</span>
-                    <span className="text-success-text font-medium">+{dish.grossMarginPercent ?? 0}% Margin</span>
-                  </div>
+                  {!isStaff ? (
+                    <div className="text-xs font-mono text-ink-3 flex items-center gap-2">
+                      <span>Cost: ₼{(dish.estimatedFoodCost || 0).toFixed(2)}</span>
+                      <span>•</span>
+                      <span className="text-success-text font-medium">+{dish.grossMarginPercent ?? 0}% Margin</span>
+                    </div>
+                  ) : (
+                    <span className="text-xs font-mono text-ink-3">
+                      {dish.isAvailable === false ? 'Unavailable' : 'Tap to add'}
+                    </span>
+                  )}
 
                   <button
                     type="button"
@@ -280,14 +287,18 @@ export const PosSalesView: React.FC<{ setTab: (t: string) => void }> = ({ setTab
                     <span>Order total:</span>
                     <span className="text-ink font-bold">{subtotal.toFixed(2)} AZN</span>
                   </div>
-                  <div className="flex justify-between text-ink-3">
-                    <span>Food cost:</span>
-                    <span className="text-warn-text font-semibold">-{totalCost.toFixed(2)} AZN</span>
-                  </div>
-                  <div className="flex justify-between text-ink font-bold pt-2 border-t border-ink/[0.06]">
-                    <span>Margin:</span>
-                    <span className="text-success-text text-sm">+{grossProfit.toFixed(2)} AZN</span>
-                  </div>
+                  {!isStaff && (
+                    <>
+                      <div className="flex justify-between text-ink-3">
+                        <span>Food cost:</span>
+                        <span className="text-warn-text font-semibold">-{totalCost.toFixed(2)} AZN</span>
+                      </div>
+                      <div className="flex justify-between text-ink font-bold pt-2 border-t border-ink/[0.06]">
+                        <span>Margin:</span>
+                        <span className="text-success-text text-sm">+{grossProfit.toFixed(2)} AZN</span>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <button
