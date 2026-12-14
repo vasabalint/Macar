@@ -18,11 +18,11 @@ const USE_CASES: UseCaseSpec[] = [
     title: 'Process POS Order & Atomically Deplete Recipe Stock',
     actor: 'Floor Staff (Leyla / Elvin) or Manager',
     goal: 'Record a customer dine-in order and automatically deduct every recipe ingredient from SQLite inventory.',
-    demoTab: 'POS Terminal → Inventory & Stock',
+    demoTab: 'POS terminal → Inventory',
     mainSteps: [
-      'Staff opens POS Terminal and selects dishes (e.g., 1x Royal Shah Pilaf with Chestnuts).',
+      'Staff opens the POS terminal and selects dishes (e.g., 1x Royal Shah Pilaf with Chestnuts).',
       'System previews gross revenue (28.00 AZN), food cost (11.41 AZN), and margin.',
-      'Staff clicks "Execute Sale & Deduct Stock" (POST /api/v1/sales).',
+      'Staff clicks "Confirm sale" (POST /api/v1/sales).',
       'Backend begins an atomic SQLite transaction, validates stock >= required quantities, deducts each ingredient, and saves the sale.'
     ],
     errorPath: 'If an order requires more stock than available (e.g. 500x Shah Pilaf), the backend rejects with 409 INSUFFICIENT_STOCK, rolls back the transaction with zero partial deductions, and displays a toast warning.',
@@ -33,27 +33,27 @@ const USE_CASES: UseCaseSpec[] = [
     title: 'Create Menu Item & Calculate Portion Food Cost',
     actor: 'General Manager / Admin (Basam / Balint / Bilal)',
     goal: 'Define a new dish with multi-ingredient quantities and evaluate its food-cost ratio against the 35% threshold.',
-    demoTab: 'Menu & Recipes',
+    demoTab: 'Menu and recipes',
     mainSteps: [
-      'Manager clicks "Create New Dish" and enters dish name, category, selling price, and component ingredients.',
+      'Manager clicks "Add dish" and enters dish name, category, selling price, and component ingredients.',
       'UI previews estimated food cost and gross margin live as quantities change.',
       'Manager submits the form (POST /api/v1/menu-items).',
       'Backend validates fields, checks case-insensitive duplicate names, persists to menu_items + recipe_ingredients, and returns computed economics.'
     ],
     errorPath: 'If a Staff role attempts POST/PUT/DELETE, the server enforces RBAC and returns 403 FORBIDDEN; duplicate dish names return 409 CONFLICT; negative prices return 400 VALIDATION_ERROR.',
-    result: 'New dish appears immediately in Menu & Recipes and POS Terminal with >35% cost warning badges if applicable.'
+    result: 'New dish appears immediately in Menu and recipes and in the POS terminal, with an "Over 35%" badge if its food cost is too high.'
   },
   {
     id: 'UC-03',
     title: 'Record Supplier Delivery & Update Weighted Average Cost',
     actor: 'Manager or Receiving Staff',
     goal: 'Log an incoming supplier invoice so inventory stock increases and ingredient unit cost updates accurately.',
-    demoTab: 'Inventory & Stock → Delivery History',
+    demoTab: 'Inventory → Deliveries',
     mainSteps: [
       'User clicks "Record Delivery" and selects Supplier, Ingredient, Quantity, and Invoice Number.',
       'User submits (POST /api/v1/deliveries).',
       'Backend runs a SQLite transaction computing Moving Weighted Average Cost (WAC) and updating ingredient stock.',
-      'Delivery appears in Delivery History and recipe food costs recompute automatically.'
+      'Delivery appears in the Deliveries tab and recipe food costs recompute automatically.'
     ],
     errorPath: 'If delivered quantity <= 0 or supplier/ingredient ID is invalid, server returns 400 VALIDATION_ERROR or 404 NOT_FOUND without altering stock.',
     result: 'Inventory levels replenish, low-stock warnings clear when above threshold, and recipe margins reflect updated WAC.'
@@ -63,9 +63,9 @@ const USE_CASES: UseCaseSpec[] = [
     title: 'Assign Staff Shift with Overlap Conflict Detection',
     actor: 'Manager / Admin',
     goal: 'Schedule employee shifts on the rota while preventing accidental double-booking on overlapping hours.',
-    demoTab: 'Staff Shifts',
+    demoTab: 'Staff shifts',
     mainSteps: [
-      'Manager clicks "Assign Work Shift" and picks employee, role, date, start time, and end time.',
+      'Manager clicks "Assign shift" and picks employee, role, date, start time, and end time.',
       'Scheduling engine checks interval overlap (newStart < existEnd && newEnd > existStart) against existing shifts.',
       'If clear, manager submits (POST /api/v1/shifts) and shift persists in SQLite.'
     ],
@@ -77,9 +77,9 @@ const USE_CASES: UseCaseSpec[] = [
     title: 'Generate Rule-Validated AI Digest & Margin Recommendations',
     actor: 'Manager / Admin',
     goal: 'Synthesize sales, food-cost ratios, and stock warnings into plain-language summaries and cost-saving actions.',
-    demoTab: 'AI Operational Copilot',
+    demoTab: 'AI copilot',
     mainSteps: [
-      'Manager selects a period and clicks "Generate Digest" or "Formulate Recommendations".',
+      'Manager selects a period and clicks "Generate digest" or "Get suggestions".',
       'Backend queries live SQLite metrics and invokes Gemini (configured server model) using the server-only GEMINI_API_KEY.',
       'Backend validates output against strict format, length, enum, and AZN-quantification rules.',
       'UI renders the verified digest with engine source, validation status, and latency.'

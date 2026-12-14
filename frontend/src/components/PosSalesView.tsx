@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import confetti from 'canvas-confetti';
+import { chartColors } from '../services/theme';
 import {
   ShoppingCart, Plus, Minus, Trash2, CheckCircle2,
   Utensils, AlertTriangle, Search
@@ -86,7 +87,7 @@ export const PosSalesView: React.FC<{ setTab: (t: string) => void }> = ({ setTab
         particleCount: 60,
         spread: 70,
         origin: { y: 0.8 },
-        colors: ['#FF5A36', '#D9A24A', '#46B477']
+        colors: chartColors(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light').series.slice(0, 3)
       });
 
       setCompletedDeductions(result.stockDeductions);
