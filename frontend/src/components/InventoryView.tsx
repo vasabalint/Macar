@@ -109,22 +109,24 @@ export const InventoryView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => {
-              setDeliveryForm({
-                supplierId: suppliers[0]?.id || '',
-                ingredientId: ingredients[0]?.id || '',
-                quantity: 15,
-                unitCost: 0,
-                invoiceNumber: ''
-              });
-              setShowDeliveryModal(true);
-            }}
-            className="px-3.5 py-2 glass-card-interactive text-xs font-mono text-ink rounded-xl flex items-center gap-2"
-          >
-            <Truck className="w-4 h-4 text-accent-text" strokeWidth={1.75} />
-            <span>Record Delivery</span>
-          </button>
+          {!isStaff && (
+            <button
+              onClick={() => {
+                setDeliveryForm({
+                  supplierId: suppliers[0]?.id || '',
+                  ingredientId: ingredients[0]?.id || '',
+                  quantity: 15,
+                  unitCost: 0,
+                  invoiceNumber: ''
+                });
+                setShowDeliveryModal(true);
+              }}
+              className="px-3.5 py-2 glass-card-interactive text-xs font-mono text-ink rounded-xl flex items-center gap-2"
+            >
+              <Truck className="w-4 h-4 text-accent-text" strokeWidth={1.75} />
+              <span>Record Delivery</span>
+            </button>
+          )}
 
           {!isStaff && (
             <button
@@ -223,7 +225,7 @@ export const InventoryView: React.FC = () => {
                     <th className="p-4">Category</th>
                     <th className="p-4">Current Stock</th>
                     <th className="p-4">Reorder level</th>
-                    <th className="p-4">Unit Cost</th>
+                    {!isStaff && <th className="p-4">Unit Cost</th>}
                     <th className="p-4">Supplier</th>
                     <th className="p-4">Status</th>
                     {!isStaff && <th className="p-4 text-right">Actions</th>}
@@ -253,9 +255,11 @@ export const InventoryView: React.FC = () => {
                         <td className="p-4 font-mono text-ink-3">
                           {item.reorderThreshold} {item.unit}
                         </td>
-                        <td className="p-4 font-mono text-warn-text">
-                          {item.unitCost.toFixed(2)} AZN / {item.unit}
-                        </td>
+                        {!isStaff && (
+                          <td className="p-4 font-mono text-warn-text">
+                            {item.unitCost.toFixed(2)} AZN / {item.unit}
+                          </td>
+                        )}
                         <td className="p-4 text-ink-3">
                           {item.supplierName || 'Direct Vendor'}
                         </td>
@@ -328,8 +332,8 @@ export const InventoryView: React.FC = () => {
                 <th className="p-4">Vendor</th>
                 <th className="p-4">Ingredient</th>
                 <th className="p-4">Quantity received</th>
-                <th className="p-4">Unit Cost</th>
-                <th className="p-4 text-right">Total Invoice</th>
+                {!isStaff && <th className="p-4">Unit Cost</th>}
+                {!isStaff && <th className="p-4 text-right">Total Invoice</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/[0.04] text-ink-2 font-mono">
@@ -340,8 +344,8 @@ export const InventoryView: React.FC = () => {
                   <td className="p-4 font-sans text-ink">{del.supplierName}</td>
                   <td className="p-4 font-sans font-medium text-success-text">{del.ingredientName}</td>
                   <td className="p-4 font-bold text-ink">+{del.quantity} {del.unit}</td>
-                  <td className="p-4 text-ink-3">{del.unitCost.toFixed(2)} AZN</td>
-                  <td className="p-4 text-right font-bold text-accent-text">{del.totalCost.toFixed(2)} AZN</td>
+                  {!isStaff && <td className="p-4 text-ink-3">{del.unitCost.toFixed(2)} AZN</td>}
+                  {!isStaff && <td className="p-4 text-right font-bold text-accent-text">{del.totalCost.toFixed(2)} AZN</td>}
                 </tr>
               ))}
             </tbody>
