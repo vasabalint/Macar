@@ -121,5 +121,3 @@ export function createApp(options?: CreateAppOptions): MacarAppContext {
   return { app, db, monitoring, aiService, telegram };
 }
 
-const defaultContext = createApp();
-export default defaultContext.app;
