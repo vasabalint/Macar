@@ -481,7 +481,7 @@ export class MonitoringService {
       reason:
         'Verifies end-to-end alert formatting and live Telegram channel delivery before live service or presentation.',
       responseSteps: [
-        'Confirm the alert message arrived in @MacarRestaurant_Bot with metric, value, and threshold.',
+        'Confirm the alert message arrived in the Telegram chat with metric, value, and threshold.',
         'Check SQLite alerts audit log shows status = sent or mock_delivered.',
       ],
       bypassCooldown: true,

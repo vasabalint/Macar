@@ -29,4 +29,4 @@
 - **Key Responsibilities & Deliverables:**
   - Implemented strict payload validation, normalized duplicate checks (`409 CONFLICT`), Bearer token parsing, and consistent JSON error envelopes.
   - Developed the responsive public HTML greeting dashboard (`/api/v1/greeting`) and automated API test suites (`37` passing tests).
-  - Configured GitHub Actions CI pipeline, server-side System/Business/AI monitoring rules, and live Telegram incident alerting (`@MacarRestaurant_Bot`).
+  - Configured GitHub Actions CI pipeline, server-side System/Business/AI monitoring rules, and live Telegram incident alerting.

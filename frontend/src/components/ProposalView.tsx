@@ -298,7 +298,7 @@ export const ProposalView: React.FC = () => {
                   <tr>
                     <td className="p-4 font-serif font-medium text-ink">Monitoring &amp; Alerting</td>
                     <td className="p-4 font-mono text-accent-text font-semibold">System / Business / AI Metrics + Telegram Bot API</td>
-                    <td className="p-4">Live threshold alerts sent via @MacarRestaurant_Bot with metric, measured value, threshold, and response steps.</td>
+                    <td className="p-4">Live threshold alerts sent through a Telegram bot with metric, measured value, threshold, and response steps.</td>
                   </tr>
                 </tbody>
               </table>

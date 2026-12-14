@@ -402,7 +402,7 @@ export const MonitoringView: React.FC = () => {
             <div className="p-3.5 glass-card rounded-xl text-xs font-mono space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-ink-3">Bot Handle:</span>
-                <span className="text-ink font-bold">{telegram?.botHandle || '@MacarRestaurant_Bot'}</span>
+                <span className="text-ink font-bold">{telegram?.botHandle || 'Telegram bot'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-3">Bot token:</span>

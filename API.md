@@ -93,7 +93,7 @@ AI summary periods are `all recorded sales` (default), `today`, `past 7 days`, `
 | `POST` | `/api/v1/ai/recommendations` | Admin / Manager | Rule-validated cost-reduction & shortage recommendations |
 | `GET` | `/api/v1/monitoring/status` | Admin / Manager | Live System, Business & AI metrics + SQLite alert log |
 | `POST` | `/api/v1/monitoring/simulate` | Admin / Manager | Trigger System/Business/AI threshold breaches (`api_latency`, `server_errors`, `db_connectivity`, `critical_stockout`, `ai_failures`, `recover`) |
-| `POST` | `/api/v1/monitoring/test-alert` | Admin / Manager | Send live test alert via `@MacarRestaurant_Bot` |
+| `POST` | `/api/v1/monitoring/test-alert` | Admin / Manager | Send a live test alert through the Telegram bot |
 | `POST` | `/api/v1/system/reset` | Admin / Manager | Reset SQLite database to Baku Bistro seed state |
 
 See [`backend/examples/requests.http`](./backend/examples/requests.http) and [`backend/postman_collection.json`](./backend/postman_collection.json) for runnable requests.

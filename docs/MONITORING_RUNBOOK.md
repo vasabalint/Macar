@@ -15,7 +15,7 @@ Macar's backend telemetry (`backend/src/services/monitoringService.ts`) continuo
 ---
 
 ## 2. Alert Message Format
-Every fired alert is logged to SQLite (`alerts` table) and dispatched via `@MacarRestaurant_Bot` (`backend/src/services/telegramService.ts`) containing:
+Every fired alert is logged to SQLite (`alerts` table) and dispatched through the Telegram bot (`backend/src/services/telegramService.ts`) containing:
 - **Severity & Category:** e.g. `[ALERT] [BUSINESS]`
 - **Metric:** Exact metric name
 - **Current Value:** Measured value with units

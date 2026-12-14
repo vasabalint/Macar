@@ -7,11 +7,36 @@ export class TelegramService {
   private botToken: string;
   private chatId: string;
   private disableNetwork: boolean;
+  private botUsername: string;
 
   constructor(options?: { botToken?: string; chatId?: string; disableNetwork?: boolean }) {
     this.botToken = (options?.botToken ?? process.env.TELEGRAM_BOT_TOKEN ?? '').trim();
     this.chatId = (options?.chatId ?? process.env.TELEGRAM_CHAT_ID ?? '').trim();
     this.disableNetwork = Boolean(options?.disableNetwork);
+    this.botUsername = (process.env.TELEGRAM_BOT_USERNAME ?? '').trim().replace(/^@/, '');
+    // Ask Telegram which bot this token belongs to, so the app shows the real username.
+    if (this.botToken && !this.botUsername && !this.disableNetwork) {
+      void this.lookUpBotUsername();
+    }
+  }
+
+  private async lookUpBotUsername(): Promise<void> {
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${this.botToken}/getMe`, {
+        signal: AbortSignal.timeout(4000),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { ok?: boolean; result?: { username?: string } };
+      if (data.ok && data.result?.username) this.botUsername = data.result.username;
+    } catch {
+      // The handle is only a label; delivery does not depend on it.
+    }
+  }
+
+  /** Label for messages and the UI, for example "@MacarTeam11_bot". */
+  getBotHandle(): string {
+    if (this.botUsername) return `@${this.botUsername}`;
+    return this.botToken ? 'your Telegram bot' : 'the Telegram bot';
   }
 
   setChatId(chatId: string): void {
@@ -34,7 +59,7 @@ export class TelegramService {
       botConfigured: Boolean(this.botToken),
       chatIdConfigured: Boolean(this.chatId),
       chatIdMasked: masked,
-      botHandle: '@MacarRestaurant_Bot',
+      botHandle: this.getBotHandle(),
     };
   }
 
@@ -88,7 +113,7 @@ export class TelegramService {
       return {
         status: 'mock_delivered',
         detail:
-          'Bot token active, waiting for Chat ID: Send /start to @MacarRestaurant_Bot or set TELEGRAM_CHAT_ID.',
+          `Bot token active, waiting for Chat ID: send /start to ${this.getBotHandle()} or set TELEGRAM_CHAT_ID.`,
       };
     }
 
@@ -111,7 +136,7 @@ export class TelegramService {
         }
         return {
           status: 'sent',
-          detail: 'Delivered live to Telegram channel via @MacarRestaurant_Bot.',
+          detail: `Delivered live to Telegram via ${this.getBotHandle()}.`,
         };
       }
 
