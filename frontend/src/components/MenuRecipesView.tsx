@@ -124,7 +124,9 @@ export const MenuRecipesView: React.FC = () => {
             Dishes and costs
           </h1>
           <p className="text-xs text-ink-3 mt-1">
-            Each dish is costed from its recipe. Dishes with a food cost above 35% are flagged.
+            {isStaff
+              ? 'Browse dishes, selling prices, and portion recipes.'
+              : 'Each dish is costed from its recipe. Dishes with a food cost above 35% are flagged.'}
           </p>
         </div>
 
@@ -159,7 +161,7 @@ export const MenuRecipesView: React.FC = () => {
                       {dish.category}
                     </span>
                     <h3 className="font-serif font-medium text-ink text-base">{dish.name}</h3>
-                    {isHighFoodCost && (
+                    {!isStaff && isHighFoodCost && (
                       <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-danger/20 text-danger-text border border-danger/40 flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" /> Over 35%
                       </span>
@@ -174,19 +176,23 @@ export const MenuRecipesView: React.FC = () => {
                     <span className="font-bold text-ink text-sm">{dish.sellingPrice.toFixed(2)} AZN</span>
                   </div>
 
-                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
-                    <span className="text-ink-3 block text-[10px] font-sans">Food Cost</span>
-                    <span className="font-bold text-warn-text text-sm">
-                      {(dish.estimatedFoodCost || 0).toFixed(2)} AZN ({dish.foodCostPercent ?? 0}%)
-                    </span>
-                  </div>
+                  {!isStaff && (
+                    <>
+                      <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
+                        <span className="text-ink-3 block text-[10px] font-sans">Food Cost</span>
+                        <span className="font-bold text-warn-text text-sm">
+                          {(dish.estimatedFoodCost || 0).toFixed(2)} AZN ({dish.foodCostPercent ?? 0}%)
+                        </span>
+                      </div>
 
-                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
-                    <span className="text-ink-3 block text-[10px] font-sans">Gross Margin</span>
-                    <span className="font-bold text-success-text text-sm">
-                      +{(dish.grossMargin || 0).toFixed(2)} AZN ({dish.grossMarginPercent ?? 0}%)
-                    </span>
-                  </div>
+                      <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
+                        <span className="text-ink-3 block text-[10px] font-sans">Gross Margin</span>
+                        <span className="font-bold text-success-text text-sm">
+                          +{(dish.grossMargin || 0).toFixed(2)} AZN ({dish.grossMarginPercent ?? 0}%)
+                        </span>
+                      </div>
+                    </>
+                  )}
 
                   {!isStaff && (
                     <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
@@ -223,9 +229,11 @@ export const MenuRecipesView: React.FC = () => {
                     <h4 className="text-xs font-mono text-ink-2">
                       Component Recipe Ingredients ({dish.recipe?.length || 0}):
                     </h4>
-                    <span className="text-xs text-ink-3 font-mono">
-                      Ingredient cost: <b className="text-ink">{(dish.estimatedFoodCost || 0).toFixed(2)} AZN</b>
-                    </span>
+                    {!isStaff && (
+                      <span className="text-xs text-ink-3 font-mono">
+                        Ingredient cost: <b className="text-ink">{(dish.estimatedFoodCost || 0).toFixed(2)} AZN</b>
+                      </span>
+                    )}
                   </div>
 
                   <div className="overflow-x-auto glass-card rounded-xl border border-ink/[0.06]">
@@ -234,8 +242,8 @@ export const MenuRecipesView: React.FC = () => {
                         <tr>
                           <th className="p-3 font-sans">Raw Ingredient</th>
                           <th className="p-3">Quantity</th>
-                          <th className="p-3">Unit Cost</th>
-                          <th className="p-3 text-right font-sans">Cost</th>
+                          {!isStaff && <th className="p-3">Unit Cost</th>}
+                          {!isStaff && <th className="p-3 text-right font-sans">Cost</th>}
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-ink/[0.04] text-ink-2">
@@ -250,12 +258,16 @@ export const MenuRecipesView: React.FC = () => {
                               <td className="p-3 font-mono">
                                 {r.quantity} {r.unit}
                               </td>
-                              <td className="p-3 text-ink-3 font-mono">
-                                {(ing?.unitCost || 0).toFixed(2)} AZN / {ing?.unit || r.unit}
-                              </td>
-                              <td className="p-3 text-right font-bold text-warn-text font-mono">
-                                {lineCost.toFixed(3)} AZN
-                              </td>
+                              {!isStaff && (
+                                <td className="p-3 text-ink-3 font-mono">
+                                  {(ing?.unitCost || 0).toFixed(2)} AZN / {ing?.unit || r.unit}
+                                </td>
+                              )}
+                              {!isStaff && (
+                                <td className="p-3 text-right font-bold text-warn-text font-mono">
+                                  {lineCost.toFixed(3)} AZN
+                                </td>
+                              )}
                             </tr>
                           );
                         })}
