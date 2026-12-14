@@ -98,16 +98,13 @@ export const InventoryView: React.FC = () => {
   return (
     <div className="space-y-6">
       
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-ink/[0.06]">
         <div>
-          <div className="text-xs font-mono text-[#D97043] tracking-widest uppercase mb-1">
-            FR-02 &amp; FR-03 / Supply Chain &amp; Inventory
-          </div>
-          <h1 className="text-2xl font-serif font-normal text-[#FBF9F5] tracking-tight">
-            Raw Ingredients, Deliveries &amp; Supplier Catalog
+          <h1 className="text-xl font-semibold text-ink tracking-tight">
+            Stock and suppliers
           </h1>
-          <p className="text-xs text-[#8C847A] mt-1">
-            Monitor real-time stock levels against safety reorder thresholds and record incoming supplier deliveries.
+          <p className="text-xs text-ink-3 mt-1">
+            Track stock against reorder levels and record supplier deliveries.
           </p>
         </div>
 
@@ -123,9 +120,9 @@ export const InventoryView: React.FC = () => {
               });
               setShowDeliveryModal(true);
             }}
-            className="px-3.5 py-2 glass-card-interactive text-xs font-mono text-[#FBF9F5] rounded-xl flex items-center gap-2"
+            className="px-3.5 py-2 glass-card-interactive text-xs font-mono text-ink rounded-xl flex items-center gap-2"
           >
-            <Truck className="w-4 h-4 text-[#D97043]" strokeWidth={1.75} />
+            <Truck className="w-4 h-4 text-accent-text" strokeWidth={1.75} />
             <span>Record Delivery</span>
           </button>
 
@@ -144,7 +141,7 @@ export const InventoryView: React.FC = () => {
                 });
                 setShowAddIngredientModal(true);
               }}
-              className="px-3.5 py-2 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-glass"
+              className="px-3.5 py-2 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-glass"
             >
               <Plus className="w-4 h-4" strokeWidth={2} />
               <span>Add Ingredient</span>
@@ -153,36 +150,36 @@ export const InventoryView: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex border-b border-white/[0.06] gap-2 pb-2 text-xs font-mono uppercase tracking-wider">
+      <div className="flex border-b border-ink/[0.06] gap-2 pb-2 text-xs font-mono">
         <button
           onClick={() => setActiveTab('ingredients')}
           className={`px-3.5 py-2 rounded-xl transition ${
             activeTab === 'ingredients'
-              ? 'bg-[#D97043]/15 text-[#FBF9F5] border border-[#D97043]/35 font-bold'
-              : 'text-[#8C847A] hover:text-[#C5BCB1] hover:bg-white/[0.03]'
+              ? 'bg-accent/15 text-ink border border-accent/35 font-bold'
+              : 'text-ink-3 hover:text-ink-2 hover:bg-ink/[0.03]'
           }`}
         >
-          Ingredients Stock ({filteredIngredients.length})
+          Ingredients ({filteredIngredients.length})
         </button>
         <button
           onClick={() => setActiveTab('deliveries')}
           className={`px-3.5 py-2 rounded-xl transition ${
             activeTab === 'deliveries'
-              ? 'bg-[#D97043]/15 text-[#FBF9F5] border border-[#D97043]/35 font-bold'
-              : 'text-[#8C847A] hover:text-[#C5BCB1] hover:bg-white/[0.03]'
+              ? 'bg-accent/15 text-ink border border-accent/35 font-bold'
+              : 'text-ink-3 hover:text-ink-2 hover:bg-ink/[0.03]'
           }`}
         >
-          Delivery History ({deliveries.length})
+          Deliveries ({deliveries.length})
         </button>
         <button
           onClick={() => setActiveTab('suppliers')}
           className={`px-3.5 py-2 rounded-xl transition ${
             activeTab === 'suppliers'
-              ? 'bg-[#D97043]/15 text-[#FBF9F5] border border-[#D97043]/35 font-bold'
-              : 'text-[#8C847A] hover:text-[#C5BCB1] hover:bg-white/[0.03]'
+              ? 'bg-accent/15 text-ink border border-accent/35 font-bold'
+              : 'text-ink-3 hover:text-ink-2 hover:bg-ink/[0.03]'
           }`}
         >
-          Suppliers Directory ({suppliers.length})
+          Suppliers ({suppliers.length})
         </button>
       </div>
 
@@ -196,8 +193,8 @@ export const InventoryView: React.FC = () => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1 rounded-lg text-xs font-mono whitespace-nowrap transition ${
                     selectedCategory === cat
-                      ? 'bg-white/[0.12] text-[#FBF9F5] border border-white/[0.2]'
-                      : 'text-[#8C847A] hover:text-[#C5BCB1] bg-white/[0.02] border border-white/[0.05]'
+                      ? 'bg-ink/[0.12] text-ink border border-ink/[0.2]'
+                      : 'text-ink-3 hover:text-ink-2 bg-ink/[0.02] border border-ink/[0.05]'
                   }`}
                 >
                   {cat}
@@ -206,70 +203,70 @@ export const InventoryView: React.FC = () => {
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#8C847A] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Filter ingredients..."
-                className="w-full glass-input rounded-xl pl-9 pr-3 py-1.5 text-xs placeholder:text-[#5E564B]"
+                className="w-full glass-input rounded-xl pl-9 pr-3 py-1.5 text-xs placeholder:text-ink-4"
               />
             </div>
           </div>
 
-          <div className="glass-card rounded-2xl overflow-hidden shadow-glass border border-white/[0.07]">
+          <div className="glass-card rounded-2xl overflow-hidden shadow-glass border border-ink/[0.07]">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.02] text-[#8C847A] font-mono uppercase tracking-wider border-b border-white/[0.06]">
+                <thead className="bg-ink/[0.02] text-ink-3 font-mono border-b border-ink/[0.06]">
                   <tr>
-                    <th className="p-4">Ingredient Name</th>
+                    <th className="p-4">Ingredient</th>
                     <th className="p-4">Category</th>
                     <th className="p-4">Current Stock</th>
-                    <th className="p-4">Safety Threshold</th>
+                    <th className="p-4">Reorder level</th>
                     <th className="p-4">Unit Cost</th>
-                    <th className="p-4">Primary Supplier</th>
-                    <th className="p-4">Stock Status</th>
+                    <th className="p-4">Supplier</th>
+                    <th className="p-4">Status</th>
                     {!isStaff && <th className="p-4 text-right">Actions</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04] text-[#C5BCB1]">
+                <tbody className="divide-y divide-ink/[0.04] text-ink-2">
                   {filteredIngredients.map(item => {
                     const isLowStock = item.quantity <= item.reorderThreshold;
                     return (
                       <tr
                         key={item.id}
-                        className={`transition ${isLowStock ? 'bg-[#C85444]/[0.06]' : 'hover:bg-white/[0.02]'}`}
+                        className={`transition ${isLowStock ? 'bg-danger/[0.06]' : 'hover:bg-ink/[0.02]'}`}
                       >
-                        <td className="p-4 font-serif font-medium text-sm text-[#FBF9F5]">
+                        <td className="p-4 font-serif font-medium text-sm text-ink">
                           {item.name}
                         </td>
                         <td className="p-4">
-                          <span className="px-2 py-0.5 rounded bg-white/[0.04] text-[#C5BCB1] font-mono text-[11px] border border-white/[0.06]">
+                          <span className="px-2 py-0.5 rounded bg-ink/[0.04] text-ink-2 font-mono text-[11px] border border-ink/[0.06]">
                             {item.category}
                           </span>
                         </td>
                         <td className="p-4 font-mono font-bold">
-                          <span className={isLowStock ? 'text-[#E0796B]' : 'text-[#FBF9F5]'}>
+                          <span className={isLowStock ? 'text-danger-text' : 'text-ink'}>
                             {item.quantity.toFixed(2)} {item.unit}
                           </span>
                         </td>
-                        <td className="p-4 font-mono text-[#8C847A]">
+                        <td className="p-4 font-mono text-ink-3">
                           {item.reorderThreshold} {item.unit}
                         </td>
-                        <td className="p-4 font-mono text-[#D49B45]">
+                        <td className="p-4 font-mono text-warn-text">
                           {item.unitCost.toFixed(2)} AZN / {item.unit}
                         </td>
-                        <td className="p-4 text-[#8C847A]">
+                        <td className="p-4 text-ink-3">
                           {item.supplierName || 'Direct Vendor'}
                         </td>
                         <td className="p-4">
                           {isLowStock ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#C85444]/20 text-[#E0796B] border border-[#C85444]/40">
-                              <AlertTriangle className="w-3.5 h-3.5" /> Below Safety Min
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-danger/20 text-danger-text border border-danger/40">
+                              <AlertTriangle className="w-3.5 h-3.5" /> Low stock
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#729B79]/15 text-[#729B79] border border-[#729B79]/30">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Sufficient
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-success/15 text-success-text border border-success/30">
+                              <CheckCircle2 className="w-3.5 h-3.5" /> In stock
                             </span>
                           )}
                         </td>
@@ -289,7 +286,7 @@ export const InventoryView: React.FC = () => {
                                 });
                                 setShowAddIngredientModal(true);
                               }}
-                              className="p-1 rounded-lg text-[#8C847A] hover:text-[#D97043] hover:bg-white/[0.05] transition"
+                              className="p-1 rounded-lg text-ink-3 hover:text-accent-text hover:bg-ink/[0.05] transition"
                               title="Edit ingredient"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -304,7 +301,7 @@ export const InventoryView: React.FC = () => {
                                   }
                                 }
                               }}
-                              className="p-1 rounded-lg text-[#8C847A] hover:text-[#C85444] hover:bg-white/[0.05] transition"
+                              className="p-1 rounded-lg text-ink-3 hover:text-danger-text hover:bg-ink/[0.05] transition"
                               title="Deactivate ingredient"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -322,29 +319,29 @@ export const InventoryView: React.FC = () => {
       )}
 
       {activeTab === 'deliveries' && (
-        <div className="glass-card rounded-2xl overflow-hidden shadow-glass border border-white/[0.07]">
+        <div className="glass-card rounded-2xl overflow-hidden shadow-glass border border-ink/[0.07]">
           <table className="w-full text-left text-xs">
-            <thead className="bg-white/[0.02] text-[#8C847A] font-mono uppercase tracking-wider border-b border-white/[0.06]">
+            <thead className="bg-ink/[0.02] text-ink-3 font-mono border-b border-ink/[0.06]">
               <tr>
                 <th className="p-4">Invoice #</th>
                 <th className="p-4">Delivery Date</th>
                 <th className="p-4">Vendor</th>
-                <th className="p-4">Ingredient Restocked</th>
-                <th className="p-4">Quantity Received</th>
+                <th className="p-4">Ingredient</th>
+                <th className="p-4">Quantity received</th>
                 <th className="p-4">Unit Cost</th>
                 <th className="p-4 text-right">Total Invoice</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.04] text-[#C5BCB1] font-mono">
+            <tbody className="divide-y divide-ink/[0.04] text-ink-2 font-mono">
               {deliveries.map(del => (
-                <tr key={del.id} className="hover:bg-white/[0.02] transition">
-                  <td className="p-4 font-bold text-[#FBF9F5]">{del.invoiceNumber}</td>
-                  <td className="p-4 text-[#8C847A] font-sans">{new Date(del.date).toLocaleDateString()}</td>
-                  <td className="p-4 font-sans text-[#FBF9F5]">{del.supplierName}</td>
-                  <td className="p-4 font-sans font-medium text-[#729B79]">{del.ingredientName}</td>
-                  <td className="p-4 font-bold text-[#FBF9F5]">+{del.quantity} {del.unit}</td>
-                  <td className="p-4 text-[#8C847A]">{del.unitCost.toFixed(2)} AZN</td>
-                  <td className="p-4 text-right font-bold text-[#D97043]">{del.totalCost.toFixed(2)} AZN</td>
+                <tr key={del.id} className="hover:bg-ink/[0.02] transition">
+                  <td className="p-4 font-bold text-ink">{del.invoiceNumber}</td>
+                  <td className="p-4 text-ink-3 font-sans">{new Date(del.date).toLocaleDateString()}</td>
+                  <td className="p-4 font-sans text-ink">{del.supplierName}</td>
+                  <td className="p-4 font-sans font-medium text-success-text">{del.ingredientName}</td>
+                  <td className="p-4 font-bold text-ink">+{del.quantity} {del.unit}</td>
+                  <td className="p-4 text-ink-3">{del.unitCost.toFixed(2)} AZN</td>
+                  <td className="p-4 text-right font-bold text-accent-text">{del.totalCost.toFixed(2)} AZN</td>
                 </tr>
               ))}
             </tbody>
@@ -358,10 +355,10 @@ export const InventoryView: React.FC = () => {
             {!isStaff && (
               <button
                 onClick={() => setShowAddSupplierModal(true)}
-                className="px-3.5 py-2 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-glass"
+                className="px-3.5 py-2 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-glass"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add Supplier Vendor</span>
+                <span>Add supplier</span>
               </button>
             )}
           </div>
@@ -371,25 +368,25 @@ export const InventoryView: React.FC = () => {
               <div key={sup.id} className="glass-card p-5 rounded-2xl space-y-3.5">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="font-serif text-base font-medium text-[#FBF9F5]">{sup.name}</h3>
-                    <p className="text-xs font-mono text-[#D97043] mt-0.5">{sup.category}</p>
+                    <h3 className="font-serif text-base font-medium text-ink">{sup.name}</h3>
+                    <p className="text-xs font-mono text-accent-text mt-0.5">{sup.category}</p>
                   </div>
-                  <span className="text-[11px] font-mono text-[#8C847A] bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/[0.06]">
+                  <span className="text-[11px] font-mono text-ink-3 bg-ink/[0.04] px-2.5 py-1 rounded-lg border border-ink/[0.06]">
                     Lead Time: {sup.leadTimeDays} days
                   </span>
                 </div>
-                <div className="pt-3 border-t border-white/[0.05] text-xs text-[#8C847A] space-y-1.5 font-mono">
+                <div className="pt-3 border-t border-ink/[0.05] text-xs text-ink-3 space-y-1.5 font-mono">
                   <div className="flex items-center gap-2">
-                    <Building2 className="w-3.5 h-3.5 text-[#5E564B]" />
-                    <span>Contact: <b className="text-[#C5BCB1] font-sans">{sup.contactPerson}</b></span>
+                    <Building2 className="w-3.5 h-3.5 text-ink-4" />
+                    <span>Contact: <b className="text-ink-2 font-sans">{sup.contactPerson}</b></span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Phone className="w-3.5 h-3.5 text-[#5E564B]" />
-                    <span className="text-[#C5BCB1]">{sup.phone}</span>
+                    <Phone className="w-3.5 h-3.5 text-ink-4" />
+                    <span className="text-ink-2">{sup.phone}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Mail className="w-3.5 h-3.5 text-[#5E564B]" />
-                    <span className="text-[#C5BCB1]">{sup.email}</span>
+                    <Mail className="w-3.5 h-3.5 text-ink-4" />
+                    <span className="text-ink-2">{sup.email}</span>
                   </div>
                 </div>
               </div>
@@ -399,14 +396,14 @@ export const InventoryView: React.FC = () => {
       )}
 
       {showAddIngredientModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <form onSubmit={handleSaveIngredient} className="glass-modal rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
-            <h3 className="text-base font-serif font-medium text-[#FBF9F5]">
-              {editingIngredient ? 'Edit Ingredient Registry' : 'Register New Raw Ingredient'}
+            <h3 className="text-base font-serif font-medium text-ink">
+              {editingIngredient ? 'Edit Ingredient Registry' : 'Add ingredient'}
             </h3>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Ingredient Name</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Ingredient</label>
               <input
                 type="text"
                 required
@@ -419,11 +416,11 @@ export const InventoryView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Category</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Category</label>
                 <select
                   value={ingForm.category}
                   onChange={e => setIngForm({ ...ingForm, category: e.target.value as any })}
-                  className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-[#1C1A18]"
+                  className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-surface-2"
                 >
                   {categories.filter(c => c !== 'All').map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -432,11 +429,11 @@ export const InventoryView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Unit of Measure</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Unit</label>
                 <select
                   value={ingForm.unit}
                   onChange={e => setIngForm({ ...ingForm, unit: e.target.value as any })}
-                  className="w-full glass-input rounded-xl px-3 py-2 text-xs font-mono bg-[#1C1A18]"
+                  className="w-full glass-input rounded-xl px-3 py-2 text-xs font-mono bg-surface-2"
                 >
                   <option value="kg">kg (Kilograms)</option>
                   <option value="g">g (Grams)</option>
@@ -449,7 +446,7 @@ export const InventoryView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Current Stock</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Current Stock</label>
                 <input
                   type="number"
                   step="0.01"
@@ -462,7 +459,7 @@ export const InventoryView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Unit Cost (AZN)</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Unit Cost (AZN)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -476,8 +473,8 @@ export const InventoryView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">
-                Safety Reorder Threshold
+              <label className="block text-xs font-mono text-ink-3 mb-1">
+                Reorder level
               </label>
               <input
                 type="number"
@@ -491,11 +488,11 @@ export const InventoryView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Assigned Supplier</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Supplier</label>
               <select
                 value={ingForm.supplierId}
                 onChange={e => setIngForm({ ...ingForm, supplierId: e.target.value })}
-                className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-[#1C1A18]"
+                className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-surface-2"
               >
                 {suppliers.map(s => (
                   <option key={s.id} value={s.id}>{s.name} ({s.category})</option>
@@ -507,15 +504,15 @@ export const InventoryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddIngredientModal(false)}
-                className="w-1/3 py-2.5 glass-card hover:bg-white/[0.08] text-[#C5BCB1] rounded-xl text-xs font-mono"
+                className="w-1/3 py-2.5 glass-card hover:bg-ink/[0.08] text-ink-2 rounded-xl text-xs font-mono"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="w-2/3 py-2.5 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider shadow-glass"
+                className="w-2/3 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-bold shadow-glass"
               >
-                Save Ingredient Record
+                Save ingredient
               </button>
             </div>
           </form>
@@ -523,24 +520,24 @@ export const InventoryView: React.FC = () => {
       )}
 
       {showDeliveryModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <form onSubmit={handleRecordDelivery} className="glass-modal rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
             <div>
-              <h3 className="text-base font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-                <Truck className="w-5 h-5 text-[#D97043]" strokeWidth={1.75} />
-                <span>Record Stock Intake Delivery</span>
+              <h3 className="text-base font-serif font-medium text-ink flex items-center gap-2">
+                <Truck className="w-5 h-5 text-accent-text" strokeWidth={1.75} />
+                <span>Record delivery</span>
               </h3>
-              <p className="text-xs text-[#8C847A] mt-1">
-                Persists delivery to SQLite, increases stock, and recalculates Weighted Average Cost.
+              <p className="text-xs text-ink-3 mt-1">
+                Adds the delivery to stock and updates the average unit cost.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Supplier Vendor</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Supplier</label>
               <select
                 value={deliveryForm.supplierId}
                 onChange={e => setDeliveryForm({ ...deliveryForm, supplierId: e.target.value })}
-                className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-[#1C1A18]"
+                className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-surface-2"
               >
                 {suppliers.map(s => (
                   <option key={s.id} value={s.id}>{s.name}</option>
@@ -549,11 +546,11 @@ export const InventoryView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Ingredient Received</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Ingredient</label>
               <select
                 value={deliveryForm.ingredientId}
                 onChange={e => setDeliveryForm({ ...deliveryForm, ingredientId: e.target.value })}
-                className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-[#1C1A18]"
+                className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-surface-2"
               >
                 {ingredients.filter(i => i.active).map(i => (
                   <option key={i.id} value={i.id}>
@@ -565,7 +562,7 @@ export const InventoryView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Delivered Quantity</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Quantity delivered</label>
                 <input
                   type="number"
                   step="0.01"
@@ -578,7 +575,7 @@ export const InventoryView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Invoice Number</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Invoice Number</label>
                 <input
                   type="text"
                   placeholder="e.g. INV-2026-99"
@@ -593,15 +590,15 @@ export const InventoryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowDeliveryModal(false)}
-                className="w-1/3 py-2.5 glass-card hover:bg-white/[0.08] text-[#C5BCB1] rounded-xl text-xs font-mono"
+                className="w-1/3 py-2.5 glass-card hover:bg-ink/[0.08] text-ink-2 rounded-xl text-xs font-mono"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="w-2/3 py-2.5 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider shadow-glass"
+                className="w-2/3 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-bold shadow-glass"
               >
-                Confirm Receipt &amp; Update
+                Save delivery
               </button>
             </div>
           </form>
@@ -609,12 +606,12 @@ export const InventoryView: React.FC = () => {
       )}
 
       {showAddSupplierModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
           <form onSubmit={handleSaveSupplier} className="glass-modal rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
-            <h3 className="text-base font-serif font-medium text-[#FBF9F5]">Register New Commercial Supplier</h3>
+            <h3 className="text-base font-serif font-medium text-ink">Add supplier</h3>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Supplier Company Name</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Company name</label>
               <input
                 type="text"
                 required
@@ -625,7 +622,7 @@ export const InventoryView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Contact Representative</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Contact person</label>
               <input
                 type="text"
                 value={supForm.contactPerson}
@@ -636,7 +633,7 @@ export const InventoryView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Phone Number</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Phone Number</label>
                 <input
                   type="text"
                   value={supForm.phone}
@@ -646,7 +643,7 @@ export const InventoryView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Lead Time (Days)</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Lead Time (Days)</label>
                 <input
                   type="number"
                   min="0"
@@ -661,15 +658,15 @@ export const InventoryView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddSupplierModal(false)}
-                className="w-1/3 py-2.5 glass-card hover:bg-white/[0.08] text-[#C5BCB1] rounded-xl text-xs font-mono"
+                className="w-1/3 py-2.5 glass-card hover:bg-ink/[0.08] text-ink-2 rounded-xl text-xs font-mono"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="w-2/3 py-2.5 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider shadow-glass"
+                className="w-2/3 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-bold shadow-glass"
               >
-                Save Supplier Record
+                Save supplier
               </button>
             </div>
           </form>

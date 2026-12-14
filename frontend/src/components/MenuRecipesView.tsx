@@ -118,26 +118,23 @@ export const MenuRecipesView: React.FC = () => {
   return (
     <div className="space-y-6">
       
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-ink/[0.06]">
         <div>
-          <div className="text-xs font-mono text-[#D97043] tracking-widest uppercase mb-1">
-            FR-04 &amp; FR-05 / Recipe Costing Engine
-          </div>
-          <h1 className="text-2xl font-serif font-normal text-[#FBF9F5] tracking-tight">
-            Menu Engineering, Recipe Composition &amp; Margin Costing
+          <h1 className="text-xl font-semibold text-ink tracking-tight">
+            Dishes and costs
           </h1>
-          <p className="text-xs text-[#8C847A] mt-1">
-            Full CRUD via <code className="text-[#D97043]">/api/v1/menu-items</code> backed by SQLite; dynamically computes portion food cost and flags &gt;35% ratios.
+          <p className="text-xs text-ink-3 mt-1">
+            Each dish is costed from its recipe. Dishes with a food cost above 35% are flagged.
           </p>
         </div>
 
         {!isStaff && (
           <button
             onClick={openCreateModal}
-            className="px-3.5 py-2 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-glass"
+            className="px-3.5 py-2 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-glass"
           >
             <Plus className="w-4 h-4" strokeWidth={2} />
-            <span>Create New Dish</span>
+            <span>Add dish</span>
           </button>
         )}
       </div>
@@ -150,43 +147,43 @@ export const MenuRecipesView: React.FC = () => {
           return (
             <div
               key={dish.id}
-              className="glass-card rounded-2xl overflow-hidden shadow-glass border border-white/[0.07] transition-all"
+              className="glass-card rounded-2xl overflow-hidden shadow-glass border border-ink/[0.07] transition-all"
             >
               <div
                 onClick={() => setExpandedId(isExpanded ? null : dish.id)}
-                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] transition"
+                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-ink/[0.02] transition"
               >
                 <div>
                   <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold text-[#D97043] px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[10px] font-mono font-bold text-accent-text px-2 py-0.5 rounded bg-ink/[0.04] border border-ink/[0.08]">
                       {dish.category}
                     </span>
-                    <h3 className="font-serif font-medium text-[#FBF9F5] text-base">{dish.name}</h3>
+                    <h3 className="font-serif font-medium text-ink text-base">{dish.name}</h3>
                     {isHighFoodCost && (
-                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#C85444]/20 text-[#E0796B] border border-[#C85444]/40 flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" /> &gt;35% Cost
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-danger/20 text-danger-text border border-danger/40 flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" /> Over 35%
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#8C847A] max-w-xl line-clamp-1">{dish.description}</p>
+                  <p className="text-xs text-ink-3 max-w-xl line-clamp-1">{dish.description}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-white/[0.06]">
-                    <span className="text-[#8C847A] block text-[10px] uppercase font-sans">Selling Price</span>
-                    <span className="font-bold text-[#FBF9F5] text-sm">{dish.sellingPrice.toFixed(2)} AZN</span>
+                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
+                    <span className="text-ink-3 block text-[10px] font-sans">Selling Price</span>
+                    <span className="font-bold text-ink text-sm">{dish.sellingPrice.toFixed(2)} AZN</span>
                   </div>
 
-                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-white/[0.06]">
-                    <span className="text-[#8C847A] block text-[10px] uppercase font-sans">Food Cost</span>
-                    <span className="font-bold text-[#D49B45] text-sm">
+                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
+                    <span className="text-ink-3 block text-[10px] font-sans">Food Cost</span>
+                    <span className="font-bold text-warn-text text-sm">
                       {(dish.estimatedFoodCost || 0).toFixed(2)} AZN ({dish.foodCostPercent ?? 0}%)
                     </span>
                   </div>
 
-                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-white/[0.06]">
-                    <span className="text-[#8C847A] block text-[10px] uppercase font-sans">Gross Margin</span>
-                    <span className="font-bold text-[#729B79] text-sm">
+                  <div className="glass-card px-3.5 py-1.5 rounded-xl border border-ink/[0.06]">
+                    <span className="text-ink-3 block text-[10px] font-sans">Gross Margin</span>
+                    <span className="font-bold text-success-text text-sm">
                       +{(dish.grossMargin || 0).toFixed(2)} AZN ({dish.grossMarginPercent ?? 0}%)
                     </span>
                   </div>
@@ -195,14 +192,14 @@ export const MenuRecipesView: React.FC = () => {
                     <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                       <button
                         onClick={() => openEditModal(dish)}
-                        className="p-2 rounded-lg text-[#8C847A] hover:text-[#D97043] hover:bg-white/[0.06] transition"
+                        className="p-2 rounded-lg text-ink-3 hover:text-accent-text hover:bg-ink/[0.06] transition"
                         title="Edit menu item"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => void handleDeleteDish(dish)}
-                        className="p-2 rounded-lg text-[#8C847A] hover:text-[#E0796B] hover:bg-white/[0.06] transition"
+                        className="p-2 rounded-lg text-ink-3 hover:text-danger-text hover:bg-ink/[0.06] transition"
                         title="Delete menu item"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -210,9 +207,9 @@ export const MenuRecipesView: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="text-[#8C847A] p-1">
+                  <div className="text-ink-3 p-1">
                     {isExpanded ? (
-                      <ChevronUp className="w-5 h-5 text-[#D97043]" strokeWidth={1.75} />
+                      <ChevronUp className="w-5 h-5 text-accent-text" strokeWidth={1.75} />
                     ) : (
                       <ChevronDown className="w-5 h-5" strokeWidth={1.75} />
                     )}
@@ -221,42 +218,42 @@ export const MenuRecipesView: React.FC = () => {
               </div>
 
               {isExpanded && (
-                <div className="px-5 pb-5 pt-3 border-t border-white/[0.05] bg-black/20 space-y-3">
+                <div className="px-5 pb-5 pt-3 border-t border-ink/[0.05] bg-black/20 space-y-3">
                   <div className="flex justify-between items-center">
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-[#C5BCB1]">
+                    <h4 className="text-xs font-mono text-ink-2">
                       Component Recipe Ingredients ({dish.recipe?.length || 0}):
                     </h4>
-                    <span className="text-xs text-[#8C847A] font-mono">
-                      Subtotal Raw Ingredient Cost: <b className="text-[#FBF9F5]">{(dish.estimatedFoodCost || 0).toFixed(2)} AZN</b>
+                    <span className="text-xs text-ink-3 font-mono">
+                      Ingredient cost: <b className="text-ink">{(dish.estimatedFoodCost || 0).toFixed(2)} AZN</b>
                     </span>
                   </div>
 
-                  <div className="overflow-x-auto glass-card rounded-xl border border-white/[0.06]">
+                  <div className="overflow-x-auto glass-card rounded-xl border border-ink/[0.06]">
                     <table className="w-full text-left text-xs font-mono">
-                      <thead className="bg-white/[0.02] text-[#8C847A] text-[11px] uppercase tracking-wider border-b border-white/[0.06]">
+                      <thead className="bg-ink/[0.02] text-ink-3 text-[11px] border-b border-ink/[0.06]">
                         <tr>
                           <th className="p-3 font-sans">Raw Ingredient</th>
-                          <th className="p-3">Portion Quantity</th>
+                          <th className="p-3">Quantity</th>
                           <th className="p-3">Unit Cost</th>
-                          <th className="p-3 text-right font-sans">Cost Contribution</th>
+                          <th className="p-3 text-right font-sans">Cost</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.04] text-[#C5BCB1]">
+                      <tbody className="divide-y divide-ink/[0.04] text-ink-2">
                         {dish.recipe?.map((r, i) => {
                           const ing = ingredients.find(ing => ing.id === r.ingredientId);
                           const lineCost = ing ? ing.unitCost * r.quantity : 0;
                           return (
-                            <tr key={i} className="hover:bg-white/[0.02]">
-                              <td className="p-3 font-sans font-medium text-[#FBF9F5]">
+                            <tr key={i} className="hover:bg-ink/[0.02]">
+                              <td className="p-3 font-sans font-medium text-ink">
                                 {ing?.name || r.ingredientId}
                               </td>
                               <td className="p-3 font-mono">
                                 {r.quantity} {r.unit}
                               </td>
-                              <td className="p-3 text-[#8C847A] font-mono">
+                              <td className="p-3 text-ink-3 font-mono">
                                 {(ing?.unitCost || 0).toFixed(2)} AZN / {ing?.unit || r.unit}
                               </td>
-                              <td className="p-3 text-right font-bold text-[#D49B45] font-mono">
+                              <td className="p-3 text-right font-bold text-warn-text font-mono">
                                 {lineCost.toFixed(3)} AZN
                               </td>
                             </tr>
@@ -273,21 +270,21 @@ export const MenuRecipesView: React.FC = () => {
       </div>
 
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4">
-          <form onSubmit={handleSaveMenuItem} className="glass-modal rounded-2xl p-6 max-w-xl w-full space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-white/[0.1]">
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <form onSubmit={handleSaveMenuItem} className="glass-modal rounded-2xl p-6 max-w-xl w-full space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-ink/[0.1]">
             <div>
-              <h3 className="text-base font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-                <Utensils className="w-5 h-5 text-[#D97043]" strokeWidth={1.75} />
-                <span>{editingItem ? 'Edit Menu Item & Recipe' : 'Define Menu Item & Recipe Formulation'}</span>
+              <h3 className="text-base font-serif font-medium text-ink flex items-center gap-2">
+                <Utensils className="w-5 h-5 text-accent-text" strokeWidth={1.75} />
+                <span>{editingItem ? 'Edit dish' : 'Add dish'}</span>
               </h3>
-              <p className="text-xs text-[#8C847A] mt-1">
-                Validated server-side and persisted to SQLite (<code className="text-[#D97043]">menu_items</code> + <code className="text-[#D97043]">recipe_ingredients</code>).
+              <p className="text-xs text-ink-3 mt-1">
+                Enter the price and the ingredients used in one portion. The food cost is worked out for you.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Dish Name</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Dish Name</label>
                 <input
                   type="text"
                   required
@@ -300,11 +297,11 @@ export const MenuRecipesView: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Category</label>
+                <label className="block text-xs font-mono text-ink-3 mb-1">Category</label>
                 <select
                   value={category}
                   onChange={e => setCategory(e.target.value as any)}
-                  className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-[#1C1A18]"
+                  className="w-full glass-input rounded-xl px-3 py-2 text-xs bg-surface-2"
                 >
                   <option value="Main Course">Main Course</option>
                   <option value="Appetizer">Appetizer</option>
@@ -315,7 +312,7 @@ export const MenuRecipesView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Selling Price (AZN)</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Selling Price (AZN)</label>
               <input
                 type="number"
                 step="0.5"
@@ -328,28 +325,28 @@ export const MenuRecipesView: React.FC = () => {
             </div>
 
             <div>
-              <label className="flex items-center gap-2 text-xs text-[#C5BCB1] mb-3">
+              <label className="flex items-center gap-2 text-xs text-ink-2 mb-3">
                 <input type="checkbox" checked={isAvailable} onChange={e => setIsAvailable(e.target.checked)} />
                 Available for sale
               </label>
-              <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Culinary Description</label>
+              <label className="block text-xs font-mono text-ink-3 mb-1">Description</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
-                placeholder="Dish culinary background, flavor notes, and preparation specifics..."
+                placeholder="A short description of the dish"
                 className="w-full glass-input rounded-xl p-2.5 text-xs h-16 resize-none"
               />
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-white/[0.06]">
+            <div className="space-y-2 pt-2 border-t border-ink/[0.06]">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-mono uppercase text-[#C5BCB1] font-semibold">
-                  Recipe Ingredients per Portion:
+                <label className="text-xs font-mono text-ink-2 font-semibold">
+                  Ingredients per portion
                 </label>
                 <button
                   type="button"
                   onClick={addRecipeRow}
-                  className="px-2.5 py-1 glass-card hover:bg-white/[0.08] text-[#FBF9F5] rounded-lg text-xs font-mono flex items-center gap-1"
+                  className="px-2.5 py-1 glass-card hover:bg-ink/[0.08] text-ink rounded-lg text-xs font-mono flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Ingredient
                 </button>
@@ -361,7 +358,7 @@ export const MenuRecipesView: React.FC = () => {
                     <select
                       value={row.ingredientId}
                       onChange={e => updateRecipeRow(idx, 'ingredientId', e.target.value)}
-                      className="w-1/2 glass-input rounded-lg px-2 py-1.5 text-xs bg-[#1C1A18]"
+                      className="w-1/2 glass-input rounded-lg px-2 py-1.5 text-xs bg-surface-2"
                     >
                       {ingredients.map(ing => (
                         <option key={ing.id} value={ing.id}>
@@ -380,12 +377,12 @@ export const MenuRecipesView: React.FC = () => {
                       className="w-1/4 glass-input rounded-lg px-2 py-1.5 text-xs font-mono"
                     />
 
-                    <span className="text-xs text-[#8C847A] font-mono w-12">{row.unit}</span>
+                    <span className="text-xs text-ink-3 font-mono w-12">{row.unit}</span>
 
                     <button
                       type="button"
                       onClick={() => removeRecipeRow(idx)}
-                      className="text-[#8C847A] hover:text-[#C85444] p-1 transition"
+                      className="text-ink-3 hover:text-danger-text p-1 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -394,14 +391,14 @@ export const MenuRecipesView: React.FC = () => {
               </div>
             </div>
 
-            <div className="glass-card p-3.5 rounded-xl border border-white/[0.07] text-xs font-mono flex justify-between items-center">
+            <div className="glass-card p-3.5 rounded-xl border border-ink/[0.07] text-xs font-mono flex justify-between items-center">
               <div>
-                <span className="text-[#8C847A] block text-[10px] font-sans">Est. Food Cost:</span>
-                <span className="font-bold text-[#D49B45]">{previewCost.toFixed(2)} AZN ({previewFoodCostPct.toFixed(1)}%)</span>
+                <span className="text-ink-3 block text-[10px] font-sans">Est. Food Cost:</span>
+                <span className="font-bold text-warn-text">{previewCost.toFixed(2)} AZN ({previewFoodCostPct.toFixed(1)}%)</span>
               </div>
               <div className="text-right">
-                <span className="text-[#8C847A] block text-[10px] font-sans">Gross Margin:</span>
-                <span className="font-bold text-[#729B79]">+{previewMargin.toFixed(2)} AZN ({previewMarginPct.toFixed(1)}%)</span>
+                <span className="text-ink-3 block text-[10px] font-sans">Gross Margin:</span>
+                <span className="font-bold text-success-text">+{previewMargin.toFixed(2)} AZN ({previewMarginPct.toFixed(1)}%)</span>
               </div>
             </div>
 
@@ -409,13 +406,13 @@ export const MenuRecipesView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="w-1/3 py-2.5 glass-card hover:bg-white/[0.08] text-[#C5BCB1] rounded-xl text-xs font-mono"
+                className="w-1/3 py-2.5 glass-card hover:bg-ink/[0.08] text-ink-2 rounded-xl text-xs font-mono"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="w-2/3 py-2.5 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-bold uppercase tracking-wider shadow-glass"
+                className="w-2/3 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-bold shadow-glass"
               >
                 {editingItem ? 'Save Changes' : 'Save Menu Dish & Recipe'}
               </button>
