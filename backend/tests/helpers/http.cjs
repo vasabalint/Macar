@@ -1,4 +1,5 @@
 const { createApp } = require('../../dist/app.js');
+const { createSession } = require('../../dist/services/sessions.js');
 
 async function serve(t, options = {}) {
   const ctx = options.app
@@ -23,10 +24,20 @@ async function serve(t, options = {}) {
   });
 
   const base = `http://127.0.0.1:${server.address().port}`;
+
+  // Real sessions created directly in the test database, so no requests are recorded by monitoring.
+  const accounts = { admin: 'usr-1', manager2: 'usr-2', manager: 'usr-3', staff: 'usr-4' };
+  const tokens = {};
+  if (ctx.db) {
+    for (const [name, userId] of Object.entries(accounts)) {
+      tokens[name] = createSession(ctx.db, userId).token;
+    }
+  }
+
   const request = async (method, path, reqOptions = {}) => {
     const response = await fetch(base + path, {
       method,
-      headers: { Authorization: 'Bearer admin-token', ...reqOptions.headers },
+      headers: { Authorization: `Bearer ${tokens.admin}`, ...reqOptions.headers },
       body: reqOptions.body,
     });
     const text = await response.text();
@@ -42,6 +53,7 @@ async function serve(t, options = {}) {
   };
 
   request.ctx = ctx;
+  request.tokens = tokens;
   return request;
 }
 

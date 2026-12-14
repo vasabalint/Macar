@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { hashPassword, isPasswordHash } from '../utils/passwords';
 
 export function applySchema(db: DatabaseSync): void {
   db.exec(`
@@ -10,9 +11,16 @@ export function applySchema(db: DatabaseSync): void {
       email TEXT NOT NULL UNIQUE,
       password TEXT NOT NULL,
       role TEXT NOT NULL CHECK (role IN ('admin', 'manager', 'staff')),
-      api_token TEXT UNIQUE,
       student_id TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
 
     CREATE TABLE IF NOT EXISTS suppliers (
       id TEXT PRIMARY KEY,
@@ -128,4 +136,18 @@ export function applySchema(db: DatabaseSync): void {
       timestamp TEXT NOT NULL
     );
   `);
+  upgradeLegacyUsers(db);
+}
+
+/** Databases created before sessions existed: hash plain-text passwords and drop the fixed API tokens. */
+function upgradeLegacyUsers(db: DatabaseSync): void {
+  const columns = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  if (columns.some((column) => column.name === 'api_token')) {
+    db.exec('UPDATE users SET api_token = NULL');
+  }
+  const users = db.prepare('SELECT id, password FROM users').all() as Array<{ id: string; password: string }>;
+  const update = db.prepare('UPDATE users SET password = ? WHERE id = ?');
+  for (const user of users) {
+    if (!isPasswordHash(user.password)) update.run(hashPassword(user.password), user.id);
+  }
 }

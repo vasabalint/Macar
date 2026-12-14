@@ -64,12 +64,12 @@ npm run install:all
 - **API Health & SQLite Readiness:** `http://localhost:3000/api/v1/health`
 
 Demo accounts seeded automatically in SQLite (`backend/data/macar.sqlite`):
-- **Admin (`admin`):** `balint@macar.az` / `macar-admin` (Bearer token: `admin-token`)
-- **Manager (`manager`):** `basam@macar.az` / `macar-manager` (Bearer token: `user-b-token`)
-- **Manager (`manager`):** `bilal@macar.az` / `macar-manager` (Bearer token: `user-a-token`)
-- **Staff (`staff`):** `leyla@macar.az` / `macar-staff` (Bearer token: `staff-token`)
+- **Admin (`admin`):** `balint@macar.az` / `macar-admin`
+- **Manager (`manager`):** `basam@macar.az` / `macar-manager`
+- **Manager (`manager`):** `bilal@macar.az` / `macar-manager`
+- **Staff (`staff`):** `leyla@macar.az` / `macar-staff`
 
-The application opens a sign-in screen. Enter an account's email and password. Choosing another user in the header opens a credential form; it does not grant access without a password. Use Sign out to end the browser session. Seeded credentials and fixed API tokens are for the course demonstration. Password hashing and expiring sessions remain production hardening work.
+The application opens a sign-in screen. Enter an account's email and password. Choosing another user in the header opens a credential form; it does not grant access without a password. Use Sign out to end the browser session. Passwords are stored as salted scrypt hashes. Every sign-in creates a new random session token that expires after 8 hours, and Sign out ends it on the server. The seeded demo passwords above are for the course demonstration only. A database created before this change is upgraded automatically the first time the server starts, and everyone has to sign in again.
 
 ---
 

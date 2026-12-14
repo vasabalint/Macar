@@ -177,6 +177,10 @@ class Store {
 
   // --- FR-01: Authentication & Roles ---
   logout(): void {
+    // Ask the server to end the session, then forget the token locally.
+    if (getAuthToken()) {
+      void apiRequest('/api/v1/auth/logout', { method: 'POST' }).catch(() => undefined);
+    }
     setAuthToken('');
     this.state = { ...this.state, isAuthenticated: false, isBackendDown: false, toast: null };
     this.notify();

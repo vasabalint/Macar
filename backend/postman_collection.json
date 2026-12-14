@@ -1,14 +1,14 @@
 {
   "info": {
     "name": "Macar Restaurant Platform API (Full-Stack SQLite v2)",
-    "description": "Complete REST API collection for CSCI 3509 Team 11 covering Menu CRUD, Auth/RBAC, Atomic POS Sales, Deliveries, AI Copilot, and Monitoring.",
+    "description": "Sign in with the login request first and paste the returned token into the adminToken, managerToken or staffToken variable (tokens expire after 8 hours). Complete REST API collection for CSCI 3509 Team 11 covering Menu CRUD, Auth/RBAC, Atomic POS Sales, Deliveries, AI Copilot, and Monitoring.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
-    { "key": "adminToken", "value": "admin-token" },
-    { "key": "managerToken", "value": "user-a-token" },
-    { "key": "staffToken", "value": "staff-token" }
+    { "key": "adminToken", "value": "" },
+    { "key": "managerToken", "value": "" },
+    { "key": "staffToken", "value": "" }
   ],
   "item": [
     {

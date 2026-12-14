@@ -6,7 +6,8 @@ GET {{baseUrl}}/greeting
 ### 2. Health & SQLite Readiness Check
 GET {{baseUrl}}/health
 
-### 3. Login with Credentials
+### 3. Login with Credentials (admin)
+# @name loginAdmin
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -15,13 +16,38 @@ Content-Type: application/json
   "password": "macar-admin"
 }
 
+### 3b. Login as manager
+# @name loginManager
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bilal@macar.az",
+  "password": "macar-manager"
+}
+
+### 3c. Login as staff
+# @name loginStaff
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "leyla@macar.az",
+  "password": "macar-staff"
+}
+
+# Tokens are random and expire after 8 hours. Run the login requests above first.
+@adminToken = {{loginAdmin.response.body.data.token}}
+@managerToken = {{loginManager.response.body.data.token}}
+@staffToken = {{loginStaff.response.body.data.token}}
+
 ### 4. List Menu Items (Paginated)
 GET {{baseUrl}}/menu-items?page=1&perPage=10
-Authorization: Bearer admin-token
+Authorization: Bearer {{adminToken}}
 
 ### 5. Create Menu Item with Recipe (Manager/Admin)
 POST {{baseUrl}}/menu-items
-Authorization: Bearer user-a-token
+Authorization: Bearer {{managerToken}}
 Content-Type: application/json
 
 {
@@ -38,7 +64,7 @@ Content-Type: application/json
 
 ### 6. RBAC Forbidden Example (Staff blocked from Expenses -> 403)
 POST {{baseUrl}}/expenses
-Authorization: Bearer staff-token
+Authorization: Bearer {{staffToken}}
 Content-Type: application/json
 
 {
@@ -50,7 +76,7 @@ Content-Type: application/json
 
 ### 7. Atomic POS Sale & Stock Depletion
 POST {{baseUrl}}/sales
-Authorization: Bearer staff-token
+Authorization: Bearer {{staffToken}}
 Content-Type: application/json
 
 {
@@ -61,7 +87,7 @@ Content-Type: application/json
 
 ### 8. AI Operational Digest (Rule-Validated)
 POST {{baseUrl}}/ai/summary
-Authorization: Bearer admin-token
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {
@@ -70,11 +96,11 @@ Content-Type: application/json
 
 ### 9. Monitoring Status (System, Business, AI)
 GET {{baseUrl}}/monitoring/status
-Authorization: Bearer admin-token
+Authorization: Bearer {{adminToken}}
 
 ### 10. Simulate Business Critical Stockout Alert
 POST {{baseUrl}}/monitoring/simulate
-Authorization: Bearer admin-token
+Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
 {

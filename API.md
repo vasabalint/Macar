@@ -18,18 +18,20 @@ Content-Type: application/json
 
 { "email": "balint@macar.az", "password": "macar-admin" }
 ```
-Seeded accounts & deterministic test tokens:
+Seeded demo accounts (passwords are stored as salted hashes; each sign-in returns a new random token that expires after 8 hours):
 
-| User | Email | Demo Password | Role | Bearer Token |
-| :--- | :--- | :--- | :--- | :--- |
-| Bálint Vasa | `balint@macar.az` | `macar-admin` | `admin` | `admin-token` |
-| Basam Ismaeel | `basam@macar.az` | `macar-manager` | `manager` | `user-b-token` (or `manager-token`) |
-| Bilal Hasanov | `bilal@macar.az` | `macar-manager` | `manager` | `user-a-token` |
-| Leyla Aliyeva | `leyla@macar.az` | `macar-staff` | `staff` | `staff-token` |
-| Elvin Mammadov | `elvin@macar.az` | `macar-staff` | `staff` | `staff-2-token` |
+| User | Email | Demo Password | Role |
+| :--- | :--- | :--- | :--- |
+| Bálint Vasa | `balint@macar.az` | `macar-admin` | `admin` |
+| Basam Ismaeel | `basam@macar.az` | `macar-manager` | `manager` |
+| Bilal Hasanov | `bilal@macar.az` | `macar-manager` | `manager` |
+| Leyla Aliyeva | `leyla@macar.az` | `macar-staff` | `staff` |
+| Elvin Mammadov | `elvin@macar.az` | `macar-staff` | `staff` |
+
+Send the returned `token` as `Authorization: Bearer <token>`. `POST /api/v1/auth/logout` ends that session immediately.
 
 - `staff` users can read menu/inventory/shifts, record POS sales, and record deliveries, but receive **`403 FORBIDDEN`** when mutating menu items, ingredients, suppliers, shifts, expenses, AI, or monitoring routes.
-- Missing, malformed, or invalid tokens return **`401 UNAUTHORIZED`**.
+- Missing, malformed, invalid, or expired tokens return **`401 UNAUTHORIZED`**.
 
 ---
 
@@ -71,7 +73,8 @@ AI summary periods are `all recorded sales` (default), `today`, `past 7 days`, `
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/greeting` | Public | Responsive HTML API overview, expandable examples, and Team 11 credits (`HEAD`, `OPTIONS` supported) |
 | `GET` | `/api/v1/health` | Public | Live SQLite connectivity & uptime check |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate by `{ email, password }` or `{ userId }` |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate with `{ email, password }`; returns a session token valid for 8 hours |
+| `POST` | `/api/v1/auth/logout` | Authenticated | End the current session |
 | `GET` | `/api/v1/auth/me` | Authenticated | Current user profile |
 | `GET` | `/api/v1/bootstrap` | Authenticated | Full synchronized platform snapshot |
 | `GET` | `/api/v1/menu-items` | Authenticated | Paginated list (`page`, `perPage` 1–50, `category`) with calculated food cost & margins |

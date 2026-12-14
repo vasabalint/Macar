@@ -102,7 +102,7 @@ test('the assembled app still enforces strict bearer credentials', async (t) => 
   const request = await serve(t);
   expectError(
     await request('GET', '/api/v1/menu-items', {
-      headers: { Authorization: 'Bearer admin-token extra' },
+      headers: { Authorization: `Bearer ${request.tokens.admin} extra` },
     }),
     401,
     'UNAUTHORIZED'

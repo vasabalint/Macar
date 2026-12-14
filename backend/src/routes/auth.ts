@@ -1,9 +1,10 @@
-import crypto from 'node:crypto';
 import { Router } from 'express';
 import { DatabaseSync } from 'node:sqlite';
 import { getAllUsers } from '../db/repository';
 import { createAuthenticateMiddleware } from '../middleware/authenticate';
+import { createSession, deleteSession } from '../services/sessions';
 import { UserRole } from '../types';
+import { DUMMY_HASH, verifyPassword } from '../utils/passwords';
 import { sendError, sendSuccess } from '../utils/respond';
 
 export function createAuthRouter(db: DatabaseSync): Router {
@@ -35,7 +36,7 @@ export function createAuthRouter(db: DatabaseSync): Router {
     }
 
     const row = db
-      .prepare('SELECT id, name, email, password, role, api_token, student_id FROM users WHERE LOWER(email) = ?')
+      .prepare('SELECT id, name, email, password, role, student_id FROM users WHERE LOWER(email) = ?')
       .get(email) as
       | {
           id: string;
@@ -43,20 +44,17 @@ export function createAuthRouter(db: DatabaseSync): Router {
           email: string;
           password: string;
           role: UserRole;
-          api_token: string | null;
           student_id: string | null;
         }
       | undefined;
 
-    if (!row || row.password !== password) {
+    // Always run one hash comparison so response time does not reveal whether the email exists.
+    const passwordOk = verifyPassword(password, row ? row.password : DUMMY_HASH);
+    if (!row || !passwordOk) {
       return sendError(res, 401, 'UNAUTHORIZED', 'Invalid email or password.');
     }
 
-    let token = row.api_token;
-    if (!token) {
-      token = `macar-${crypto.randomBytes(12).toString('hex')}`;
-      db.prepare('UPDATE users SET api_token = ? WHERE id = ?').run(token, row.id);
-    }
+    const { token, expiresAt } = createSession(db, row.id);
 
     return sendSuccess(res, 200, 'Login successful.', {
       user: {
@@ -67,7 +65,13 @@ export function createAuthRouter(db: DatabaseSync): Router {
         studentId: row.student_id,
       },
       token,
+      expiresAt,
     });
+  });
+
+  router.post('/logout', authenticate, (req, res) => {
+    if (req.sessionToken) deleteSession(db, req.sessionToken);
+    return sendSuccess(res, 200, 'Signed out.', null);
   });
 
   router.get('/me', authenticate, (req, res) => {

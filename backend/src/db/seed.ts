@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { hashPassword } from '../utils/passwords';
 
 export function seedDatabase(db: DatabaseSync): void {
   const existingUserCount = db.prepare('SELECT COUNT(*) AS cnt FROM users').get() as { cnt: number };
@@ -9,13 +10,13 @@ export function seedDatabase(db: DatabaseSync): void {
   db.exec('BEGIN IMMEDIATE');
   try {
     const insertUser = db.prepare(
-      'INSERT INTO users (id, name, email, password, role, api_token, student_id) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO users (id, name, email, password, role, student_id) VALUES (?, ?, ?, ?, ?, ?)'
     );
-    insertUser.run('usr-1', 'Bálint Vasa', 'balint@macar.az', 'macar-admin', 'admin', 'admin-token', '27721');
-    insertUser.run('usr-2', 'Basam Abdulhakeem Ismaeel', 'basam@macar.az', 'macar-manager', 'manager', 'user-b-token', '18973');
-    insertUser.run('usr-3', 'Bilal Hasanov', 'bilal@macar.az', 'macar-manager', 'manager', 'user-a-token', '17533');
-    insertUser.run('usr-4', 'Leyla Aliyeva', 'leyla@macar.az', 'macar-staff', 'staff', 'staff-token', null);
-    insertUser.run('usr-5', 'Elvin Mammadov', 'elvin@macar.az', 'macar-staff', 'staff', 'staff-2-token', null);
+    insertUser.run('usr-1', 'Bálint Vasa', 'balint@macar.az', hashPassword('macar-admin'), 'admin', '27721');
+    insertUser.run('usr-2', 'Basam Abdulhakeem Ismaeel', 'basam@macar.az', hashPassword('macar-manager'), 'manager', '18973');
+    insertUser.run('usr-3', 'Bilal Hasanov', 'bilal@macar.az', hashPassword('macar-manager'), 'manager', '17533');
+    insertUser.run('usr-4', 'Leyla Aliyeva', 'leyla@macar.az', hashPassword('macar-staff'), 'staff', null);
+    insertUser.run('usr-5', 'Elvin Mammadov', 'elvin@macar.az', hashPassword('macar-staff'), 'staff', null);
 
     const insertSupplier = db.prepare(
       'INSERT INTO suppliers (id, name, contact_person, phone, email, category, lead_time_days) VALUES (?, ?, ?, ?, ?, ?, ?)'

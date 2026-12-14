@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { DatabaseSync } from 'node:sqlite';
+import { findSessionUser } from '../services/sessions';
 import { User, UserRole } from '../types';
 import { sendError } from '../utils/respond';
 
@@ -7,6 +8,7 @@ declare global {
   namespace Express {
     interface Request {
       user?: User;
+      sessionToken?: string;
     }
   }
 }
@@ -36,24 +38,17 @@ export function createAuthenticateMiddleware(db: DatabaseSync) {
       );
     }
 
-    const lookupToken = token === 'manager-token' ? 'user-b-token' : token;
-    const row = db
-      .prepare('SELECT id, name, email, role, api_token, student_id FROM users WHERE api_token = ?')
-      .get(lookupToken) as
-      | { id: string; name: string; email: string; role: UserRole; api_token: string; student_id: string | null }
-      | undefined;
+    const lookup = findSessionUser(db, token);
 
-    if (!row) {
+    if (lookup.status === 'expired') {
+      return sendError(res, 401, 'UNAUTHORIZED', 'Your session has expired. Sign in again.');
+    }
+    if (lookup.status === 'invalid') {
       return sendError(res, 401, 'UNAUTHORIZED', 'Authentication token is invalid.');
     }
 
-    req.user = {
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      role: row.role,
-      studentId: row.student_id,
-    };
+    req.user = lookup.user;
+    req.sessionToken = token;
     next();
   };
 }

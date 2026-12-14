@@ -144,7 +144,7 @@ const content = examples
   .map((example) => {
     const isPublic = example.path === '/api/v1/greeting';
     let request = example.request;
-    if (!isPublic) request += '\nAuthorization: Bearer admin-token';
+    if (!isPublic) request += '\nAuthorization: Bearer <token from POST /api/v1/auth/login>';
     if (example.method === 'POST' || example.method === 'PUT') {
       request += '\nContent-Type: application/json';
     }

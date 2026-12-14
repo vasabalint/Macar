@@ -5,7 +5,7 @@ const { serve } = require('./helpers/http.cjs');
 test('duplicate menu item handling through the HTTP API and SQLite', async (t) => {
   const request = await serve(t);
 
-  async function send(method, path, name, token = 'user-a-token') {
+  async function send(method, path, name, token = request.tokens.manager) {
     return request(method, '/api/v1/menu-items' + path, {
       headers: {
         Authorization: `Bearer ${token}`,

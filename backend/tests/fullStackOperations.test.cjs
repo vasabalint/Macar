@@ -30,7 +30,7 @@ test('full-stack authentication, RBAC, SQLite constraints, atomic POS depletion,
   });
 
   await t.test('Server enforces RBAC (403 FORBIDDEN for staff on manager/admin endpoints)', async () => {
-    const staffHeaders = { Authorization: 'Bearer staff-token', 'Content-Type': 'application/json' };
+    const staffHeaders = { Authorization: `Bearer ${request.tokens.staff}`, 'Content-Type': 'application/json' };
 
     const expenseRes = await request('POST', '/api/v1/expenses', {
       headers: staffHeaders,
@@ -47,7 +47,7 @@ test('full-stack authentication, RBAC, SQLite constraints, atomic POS depletion,
     assert.equal(menuRes.body.error.code, 'FORBIDDEN');
 
     const monRes = await request('GET', '/api/v1/monitoring/status', {
-      headers: { Authorization: 'Bearer staff-token' },
+      headers: { Authorization: `Bearer ${request.tokens.staff}` },
     });
     assert.equal(monRes.status, 403);
   });
@@ -58,7 +58,7 @@ test('full-stack authentication, RBAC, SQLite constraints, atomic POS depletion,
 
     // 2x Royal Shah Pilaf (0.35kg lamb each => 0.70kg deducted)
     const saleRes = await request('POST', '/api/v1/sales', {
-      headers: { Authorization: 'Bearer staff-token', 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${request.tokens.staff}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [{ menuItemId: 'menu-1', quantity: 2 }] }),
     });
     assert.equal(saleRes.status, 201);
@@ -70,7 +70,7 @@ test('full-stack authentication, RBAC, SQLite constraints, atomic POS depletion,
 
     // Excessive quantity must fail with 409 INSUFFICIENT_STOCK and leave stock untouched
     const failRes = await request('POST', '/api/v1/sales', {
-      headers: { Authorization: 'Bearer staff-token', 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${request.tokens.staff}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: [{ menuItemId: 'menu-1', quantity: 999 }] }),
     });
     assert.equal(failRes.status, 409);
