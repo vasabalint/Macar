@@ -63,83 +63,80 @@ export const AICopilotView: React.FC = () => {
     <div className="space-y-8">
       
       {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-ink/[0.06]">
         <div>
-          <div className="text-xs font-mono text-[#D97043] tracking-widest uppercase mb-1">
-            FR-10, FR-11 &amp; Criterion 3 / Server-Side AI Operational Intelligence
-          </div>
-          <h1 className="text-2xl font-serif font-normal text-[#FBF9F5] tracking-tight">
-            AI Operational Digest &amp; Margin Engineering
+          <h1 className="text-xl font-semibold text-ink tracking-tight">
+            Summaries and cost suggestions
           </h1>
-          <p className="text-xs text-[#8C847A] mt-1 max-w-2xl">
-            Server-side Gemini Flash grounded in SQLite operational data, protected by strict output rule validation and deterministic heuristic fallback.
+          <p className="text-xs text-ink-3 mt-1 max-w-2xl">
+            Gemini reads your sales and stock figures and writes a short summary. Each answer is checked against the data, and a built-in fallback takes over if the AI is unavailable.
           </p>
         </div>
 
-        <div className="px-3.5 py-2 glass-card text-xs font-mono text-[#C5BCB1] rounded-xl flex items-center gap-2 self-start sm:self-auto border border-[#729B79]/30">
-          <ShieldCheck className="w-4 h-4 text-[#729B79]" strokeWidth={1.75} />
+        <div className="px-3.5 py-2 glass-card text-xs font-mono text-ink-2 rounded-xl flex items-center gap-2 self-start sm:self-auto border border-success/30">
+          <ShieldCheck className="w-4 h-4 text-success-text" strokeWidth={1.75} />
           <span>
             {aiStatus?.keyConfigured
-              ? 'Server Gemini Key Active (Off-Frontend)'
-              : 'Server Key Policy + Safe Fallback'}
+              ? 'Gemini connected'
+              : 'Built-in fallback active'}
           </span>
         </div>
       </div>
 
       {/* Approach Rationale & Measured Benchmark Summary (Criterion 3) */}
-      <div className="glass-card p-5 rounded-2xl border border-white/[0.08] space-y-4">
+      <div className="glass-card p-5 rounded-2xl border border-ink/[0.08] space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-[#D97043]" />
-              <span>Approach and documented fixture benchmark</span>
+            <h3 className="text-sm font-serif font-medium text-ink flex items-center gap-2">
+              <Gauge className="w-4 h-4 text-accent-text" />
+              <span>How it is tested</span>
             </h3>
-            <p className="text-xs text-[#C5BCB1] mt-1 leading-relaxed max-w-3xl">
+            <p className="text-xs text-ink-2 mt-1 leading-relaxed max-w-3xl">
               {aiStatus?.approachRationale ||
-                'Uses SQLite metrics in server-side Gemini prompts, checks outputs, and provides deterministic fallback.'}
+                'Uses your sales and stock figures, checks every answer against them, and falls back to a rule-based summary when needed.'}
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-            <div className="text-[10px] text-[#8C847A] uppercase">Test Set Size</div>
-            <div className="text-base font-bold text-[#FBF9F5] mt-0.5">
+          <div className="p-3 rounded-xl bg-ink/[0.03] border border-ink/[0.06]">
+            <div className="text-[10px] text-ink-3">Test scenarios</div>
+            <div className="text-base font-bold text-ink mt-0.5">
               {aiStatus?.benchmarkSummary.testCases ?? 12} Scenarios
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-            <div className="text-[10px] text-[#8C847A] uppercase">Rule Rejection Acc.</div>
-            <div className="text-base font-bold text-[#729B79] mt-0.5">
+          <div className="p-3 rounded-xl bg-ink/[0.03] border border-ink/[0.06]">
+            <div className="text-[10px] text-ink-3">Bad answers caught</div>
+            <div className="text-base font-bold text-success-text mt-0.5">
               {aiStatus?.benchmarkSummary.ruleRejectionAccuracyPercent ?? 100}% (5/5)
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-            <div className="text-[10px] text-[#8C847A] uppercase">Issue Detection</div>
-            <div className="text-base font-bold text-[#729B79] mt-0.5">
+          <div className="p-3 rounded-xl bg-ink/[0.03] border border-ink/[0.06]">
+            <div className="text-[10px] text-ink-3">Issues found</div>
+            <div className="text-base font-bold text-success-text mt-0.5">
               {aiStatus?.benchmarkSummary.issueDetectionAccuracyPercent ?? 100}%
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-            <div className="text-[10px] text-[#8C847A] uppercase">Recovery cases</div>
-            <div className="text-base font-bold text-[#D97043] mt-0.5">
+          <div className="p-3 rounded-xl bg-ink/[0.03] border border-ink/[0.06]">
+            <div className="text-[10px] text-ink-3">Failures recovered</div>
+            <div className="text-base font-bold text-accent-text mt-0.5">
               {aiStatus?.benchmarkSummary.fallbackRecoveryRatePercent ?? 100}% (2/2)
             </div>
           </div>
         </div>
-        <p className="text-xs text-[#8C847A]">Documented test-set results, not a live accuracy score. Run npm run eval:ai to reproduce. Provider failures use injected responses; recommendations and savings estimates require manager review.</p>
+        <p className="text-xs text-ink-3">These results come from a fixed set of test scenarios and are not a live accuracy score. Run npm run eval:ai to reproduce them. Savings figures are estimates and need a manager's review.</p>
       </div>
 
       {/* SECTION 1: Plain-Language Operational Summary (FR-10) */}
       <div className="glass-card p-6 rounded-2xl space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-ink/[0.06]">
           <div>
-            <h3 className="text-base font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#D97043]" />
-              <span>Executive Operational Digest (FR-10)</span>
+            <h3 className="text-base font-serif font-medium text-ink flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-accent-text" />
+              <span>Sales digest</span>
             </h3>
-            <p className="text-xs text-[#8C847A] mt-0.5">
-              Produces a rule-checked human-readable overview of SQLite sales, food cost %, and low-stock alerts.
+            <p className="text-xs text-ink-3 mt-0.5">
+              A short written summary of sales, food cost and low stock.
             </p>
           </div>
 
@@ -147,7 +144,7 @@ export const AICopilotView: React.FC = () => {
             <select
               value={period}
               onChange={e => setPeriod(e.target.value)}
-              className="glass-input rounded-xl px-3 py-2 text-xs font-mono bg-[#1C1A18]"
+              className="glass-input rounded-xl px-3 py-2 text-xs font-mono bg-surface-2"
             >
               <option value="all recorded sales">All Recorded Sales</option>
               <option value="today">Today's Service</option>
@@ -159,38 +156,38 @@ export const AICopilotView: React.FC = () => {
             <button
               onClick={handleGenerateSummary}
               disabled={loadingSummary}
-              className="px-4 py-2 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-2 shadow-glass"
+              className="px-4 py-2 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-semibold transition flex items-center gap-2 shadow-glass"
             >
               {loadingSummary ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
               )}
-              <span>{loadingSummary ? 'Synthesizing...' : 'Generate Digest'}</span>
+              <span>{loadingSummary ? 'Synthesizing...' : 'Generate digest'}</span>
             </button>
           </div>
         </div>
 
         {summary ? (
-          <div className="glass-panel p-5 rounded-2xl space-y-4 border border-white/[0.08]">
-            <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-mono text-[#8C847A]">
+          <div className="glass-panel p-5 rounded-2xl space-y-4 border border-ink/[0.08]">
+            <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-mono text-ink-3">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-semibold uppercase tracking-wider text-[#D97043]">
+                <span className="font-semibold text-accent-text">
                   Period: {summary.period}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#729B79]/15 text-[#729B79] border border-[#729B79]/30 flex items-center gap-1 text-[10px]">
+                <span className="px-2 py-0.5 rounded bg-success/15 text-success-text border border-success/30 flex items-center gap-1 text-[10px]">
                   <CheckCircle2 className="w-3 h-3" />
-                  {summary.validationPassed ? 'Output Rules Passed' : 'Rule Check Failed'}
+                  {summary.validationPassed ? 'Checks passed' : 'Checks failed'}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-white/[0.05] text-[#C5BCB1] border border-white/[0.08] text-[10px]">
-                  Engine: {summary.source === 'gemini' ? 'Gemini Flash (Live)' : 'Safe Heuristic Fallback'} ({summary.latencyMs} ms)
+                <span className="px-2 py-0.5 rounded bg-ink/[0.05] text-ink-2 border border-ink/[0.08] text-[10px]">
+                  Source: {summary.source === 'gemini' ? 'Gemini Flash' : 'Built-in fallback'} ({summary.latencyMs} ms)
                 </span>
               </div>
               <div className="flex items-center gap-3">
                 <span>Timestamp: {summary.generatedAt}</span>
                 <button
                   onClick={copyDigest}
-                  className="hover:text-[#FBF9F5] transition flex items-center gap-1"
+                  className="hover:text-ink transition flex items-center gap-1"
                   title="Copy to clipboard"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -199,63 +196,63 @@ export const AICopilotView: React.FC = () => {
               </div>
             </div>
 
-            <p className="font-serif text-sm sm:text-base text-[#FBF9F5] leading-relaxed italic p-4 rounded-xl bg-white/[0.02] border border-white/[0.05]">
+            <p className="font-serif text-sm sm:text-base text-ink leading-relaxed italic p-4 rounded-xl bg-ink/[0.02] border border-ink/[0.05]">
               "{summary.summary}"
             </p>
 
-            <div className="flex flex-wrap gap-2.5 pt-1 text-xs font-mono text-[#C5BCB1]">
-              <span className="glass-card px-3 py-1.5 rounded-lg border border-white/[0.06]">
-                Gross Sales: <b className="text-[#FBF9F5]">{summary.metricsSnapshot.totalRevenue.toFixed(2)} AZN</b>
+            <div className="flex flex-wrap gap-2.5 pt-1 text-xs font-mono text-ink-2">
+              <span className="glass-card px-3 py-1.5 rounded-lg border border-ink/[0.06]">
+                Gross Sales: <b className="text-ink">{summary.metricsSnapshot.totalRevenue.toFixed(2)} AZN</b>
               </span>
-              <span className="glass-card px-3 py-1.5 rounded-lg border border-white/[0.06]">
-                Food Cost: <b className="text-[#D49B45]">{summary.metricsSnapshot.foodCostPercent.toFixed(1)}%</b>
+              <span className="glass-card px-3 py-1.5 rounded-lg border border-ink/[0.06]">
+                Food Cost: <b className="text-warn-text">{summary.metricsSnapshot.foodCostPercent.toFixed(1)}%</b>
               </span>
-              <span className="glass-card px-3 py-1.5 rounded-lg border border-white/[0.06]">
-                Gross Margin: <b className="text-[#729B79]">{summary.metricsSnapshot.grossMarginPercent.toFixed(1)}%</b>
+              <span className="glass-card px-3 py-1.5 rounded-lg border border-ink/[0.06]">
+                Gross Margin: <b className="text-success-text">{summary.metricsSnapshot.grossMarginPercent.toFixed(1)}%</b>
               </span>
-              <span className="glass-card px-3 py-1.5 rounded-lg border border-white/[0.06]">
-                Depleted Items: <b className="text-[#E0796B]">{summary.metricsSnapshot.lowStockCount} items</b>
+              <span className="glass-card px-3 py-1.5 rounded-lg border border-ink/[0.06]">
+                Low stock: <b className="text-danger-text">{summary.metricsSnapshot.lowStockCount} items</b>
               </span>
             </div>
           </div>
         ) : (
-          <div className="text-center py-12 text-xs text-[#8C847A] flex flex-col items-center gap-2">
-            <Sparkles className="w-8 h-8 text-[#5E564B]" strokeWidth={1.5} />
-            <span>Select a time period and click "Generate Digest" to evaluate live SQLite metrics via the server AI pipeline.</span>
+          <div className="text-center py-12 text-xs text-ink-3 flex flex-col items-center gap-2">
+            <Sparkles className="w-8 h-8 text-ink-4" strokeWidth={1.5} />
+            <span>Choose a period, then select Generate digest.</span>
           </div>
         )}
       </div>
 
       {/* SECTION 2: Cost-Reduction & Margin Recommendations (FR-11) */}
       <div className="glass-card p-6 rounded-2xl space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-ink/[0.06]">
           <div>
-            <h3 className="text-base font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-[#D49B45]" strokeWidth={1.75} />
-              <span>Prescriptive Cost-Reduction &amp; Shortage Mitigations (FR-11)</span>
+            <h3 className="text-base font-serif font-medium text-ink flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-warn-text" strokeWidth={1.75} />
+              <span>Cost and stock suggestions</span>
             </h3>
-            <p className="text-xs text-[#8C847A] mt-0.5">
-              Validates enum types, detail bounds, and quantified AZN savings before surfacing actions.
+            <p className="text-xs text-ink-3 mt-0.5">
+              Each suggestion is checked and shows its estimated savings in AZN.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             {recMeta && (
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[#C5BCB1]">
-                {recMeta.source === 'gemini' ? 'Gemini Flash (Live)' : 'Heuristic Fallback'} • {recMeta.latencyMs} ms
+              <span className="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-ink/[0.04] border border-ink/[0.08] text-ink-2">
+                {recMeta.source === 'gemini' ? 'Gemini Flash' : 'Built-in fallback'} • {recMeta.latencyMs} ms
               </span>
             )}
             <button
               onClick={handleGenerateRecommendations}
               disabled={loadingRecs}
-              className="px-4 py-2 glass-card-interactive text-[#FBF9F5] font-mono text-xs font-semibold rounded-xl transition flex items-center gap-2 self-start sm:self-auto"
+              className="px-4 py-2 glass-card-interactive text-ink font-mono text-xs font-semibold rounded-xl transition flex items-center gap-2 self-start sm:self-auto"
             >
               {loadingRecs ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#D97043]" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-accent-text" />
               ) : (
-                <Lightbulb className="w-3.5 h-3.5 text-[#D49B45]" strokeWidth={2} />
+                <Lightbulb className="w-3.5 h-3.5 text-warn-text" strokeWidth={2} />
               )}
-              <span>{loadingRecs ? 'Evaluating...' : 'Formulate Recommendations'}</span>
+              <span>{loadingRecs ? 'Evaluating...' : 'Get suggestions'}</span>
             </button>
           </div>
         </div>
@@ -265,39 +262,39 @@ export const AICopilotView: React.FC = () => {
             {recommendations.map(rec => (
               <div
                 key={rec.id}
-                className="glass-card p-5 rounded-2xl flex flex-col justify-between space-y-4 border border-white/[0.07] hover:border-[#D97043]/30 transition"
+                className="glass-card p-5 rounded-2xl flex flex-col justify-between space-y-4 border border-ink/[0.07] hover:border-accent/30 transition"
               >
                 <div>
                   <div className="flex justify-between items-center gap-2 mb-2">
-                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase ${
+                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
                       rec.priority === 'HIGH'
-                        ? 'bg-[#C85444]/20 text-[#E0796B] border border-[#C85444]/35'
-                        : 'bg-[#D49B45]/20 text-[#E8B85D] border border-[#D49B45]/35'
+                        ? 'bg-danger/20 text-danger-text border border-danger/35'
+                        : 'bg-warn/20 text-warn-text border border-warn/35'
                     }`}>
                       {rec.priority} Priority
                     </span>
-                    <span className="text-[11px] font-mono text-[#8C847A]">
+                    <span className="text-[11px] font-mono text-ink-3">
                       {rec.type}
                     </span>
                   </div>
 
-                  <h4 className="font-serif font-medium text-base text-[#FBF9F5] leading-snug">{rec.title}</h4>
-                  <p className="text-xs text-[#C5BCB1] mt-2 leading-relaxed">
+                  <h4 className="font-serif font-medium text-base text-ink leading-snug">{rec.title}</h4>
+                  <p className="text-xs text-ink-2 mt-2 leading-relaxed">
                     {rec.detail}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.06] text-xs font-mono text-[#729B79] font-semibold flex items-center justify-between">
-                  <span>Economic Value:</span>
+                <div className="pt-3 border-t border-ink/[0.06] text-xs font-mono text-success-text font-semibold flex items-center justify-between">
+                  <span>Estimated savings:</span>
                   <span>{rec.estimatedSavings}</span>
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 text-xs text-[#8C847A] flex flex-col items-center gap-2">
-            <Lightbulb className="w-8 h-8 text-[#5E564B]" strokeWidth={1.5} />
-            <span>Click "Formulate Recommendations" to analyze current SQLite stockouts and recipe margins.</span>
+          <div className="text-center py-12 text-xs text-ink-3 flex flex-col items-center gap-2">
+            <Lightbulb className="w-8 h-8 text-ink-4" strokeWidth={1.5} />
+            <span>Select Get suggestions to review stock shortages and dish margins.</span>
           </div>
         )}
       </div>

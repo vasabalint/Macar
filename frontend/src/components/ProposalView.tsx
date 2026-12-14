@@ -100,15 +100,15 @@ export const ProposalView: React.FC = () => {
     <div className="max-w-4xl mx-auto space-y-6">
       
       {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card p-5 rounded-2xl print:hidden shadow-glass border border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card p-5 rounded-2xl print:hidden shadow-glass border border-ink/[0.08]">
         <div>
-          <h2 className="text-sm font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-            <span>CSCI 3509: Intro to Software Engineering — Use Cases &amp; Proposal</span>
-            <span className="text-[10px] font-mono bg-[#D97043]/20 text-[#D97043] border border-[#D97043]/30 px-2.5 py-0.5 rounded-full font-bold">
+          <h2 className="text-sm font-serif font-medium text-ink flex items-center gap-2">
+            <span>CSCI 3509: Intro to Software Engineering: Use Cases &amp; Proposal</span>
+            <span className="text-[10px] font-mono bg-accent/20 text-accent-text border border-accent/30 px-2.5 py-0.5 rounded-full font-bold">
               Team 11
             </span>
           </h2>
-          <p className="text-xs text-[#8C847A] mt-0.5 font-mono">
+          <p className="text-xs text-ink-3 mt-0.5 font-mono">
             Instructor: Kamila Ismayilova • ADA University SITE (Fall 2026)
           </p>
         </div>
@@ -118,8 +118,8 @@ export const ProposalView: React.FC = () => {
             onClick={() => setSubTab('use-cases')}
             className={`px-3 py-2 rounded-xl text-xs font-mono transition ${
               subTab === 'use-cases'
-                ? 'bg-[#D97043]/20 text-[#FBF9F5] border border-[#D97043]/40 font-bold'
-                : 'glass-card text-[#8C847A] hover:text-[#FBF9F5]'
+                ? 'bg-accent/20 text-ink border border-accent/40 font-bold'
+                : 'glass-card text-ink-3 hover:text-ink'
             }`}
           >
             Use Cases (5)
@@ -128,15 +128,15 @@ export const ProposalView: React.FC = () => {
             onClick={() => setSubTab('proposal')}
             className={`px-3 py-2 rounded-xl text-xs font-mono transition ${
               subTab === 'proposal'
-                ? 'bg-[#D97043]/20 text-[#FBF9F5] border border-[#D97043]/40 font-bold'
-                : 'glass-card text-[#8C847A] hover:text-[#FBF9F5]'
+                ? 'bg-accent/20 text-ink border border-accent/40 font-bold'
+                : 'glass-card text-ink-3 hover:text-ink'
             }`}
           >
             Proposal &amp; FRs
           </button>
           <button
             onClick={handlePrint}
-            className="px-3.5 py-2 bg-[#D97043] hover:bg-[#C25E34] text-white rounded-xl text-xs font-mono font-semibold shadow-glass transition flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-accent hover:bg-accent-strong text-white rounded-xl text-xs font-mono font-semibold shadow-glass transition flex items-center gap-1.5"
           >
             <Printer className="w-4 h-4" strokeWidth={2} />
             <span>Print</span>
@@ -147,79 +147,79 @@ export const ProposalView: React.FC = () => {
       {subTab === 'use-cases' ? (
         <div className="space-y-4">
           {USE_CASES.map(uc => (
-            <div key={uc.id} className="glass-panel rounded-2xl p-6 space-y-4 border border-white/[0.08]">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.06]">
+            <div key={uc.id} className="glass-panel rounded-2xl p-6 space-y-4 border border-ink/[0.08]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-ink/[0.06]">
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#D97043]/20 text-[#D97043] border border-[#D97043]/35 text-xs font-mono font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-accent/20 text-accent-text border border-accent/35 text-xs font-mono font-bold">
                     {uc.id}
                   </span>
-                  <h3 className="font-serif text-lg font-medium text-[#FBF9F5]">{uc.title}</h3>
+                  <h3 className="font-serif text-lg font-medium text-ink">{uc.title}</h3>
                 </div>
-                <span className="text-[11px] font-mono text-[#8C847A] bg-white/[0.04] px-2.5 py-1 rounded-lg border border-white/[0.06]">
+                <span className="text-[11px] font-mono text-ink-3 bg-ink/[0.04] px-2.5 py-1 rounded-lg border border-ink/[0.06]">
                   Demo: {uc.demoTab}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
-                  <span className="font-mono uppercase text-[10px] text-[#8C847A] block mb-1">Actor (User)</span>
-                  <span className="text-[#FBF9F5] font-medium">{uc.actor}</span>
+                <div className="p-3 rounded-xl bg-ink/[0.02] border border-ink/[0.05]">
+                  <span className="font-mono text-[10px] text-ink-3 block mb-1">Actor (User)</span>
+                  <span className="text-ink font-medium">{uc.actor}</span>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.02] border border-white/[0.05]">
-                  <span className="font-mono uppercase text-[10px] text-[#8C847A] block mb-1">Goal</span>
-                  <span className="text-[#C5BCB1]">{uc.goal}</span>
+                <div className="p-3 rounded-xl bg-ink/[0.02] border border-ink/[0.05]">
+                  <span className="font-mono text-[10px] text-ink-3 block mb-1">Goal</span>
+                  <span className="text-ink-2">{uc.goal}</span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <span className="font-mono uppercase text-[10px] text-[#D97043] font-bold block">Main Flow Steps</span>
-                <ol className="list-decimal list-inside space-y-1 text-xs text-[#C5BCB1]">
+                <span className="font-mono text-[10px] text-accent-text font-bold block">Main Flow Steps</span>
+                <ol className="list-decimal list-inside space-y-1 text-xs text-ink-2">
                   {uc.mainSteps.map((step, i) => (
                     <li key={i} className="leading-relaxed">{step}</li>
                   ))}
                 </ol>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#C85444]/10 border border-[#C85444]/30 text-xs text-[#E0796B] flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-xs text-danger-text flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
-                  <b className="font-mono uppercase text-[10px] block mb-0.5">Error / Alternative Path</b>
-                  <span className="text-[#FBF9F5]/90">{uc.errorPath}</span>
+                  <b className="font-mono text-[10px] block mb-0.5">Error / Alternative Path</b>
+                  <span className="text-ink/90">{uc.errorPath}</span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#729B79]/10 border border-[#729B79]/30 text-xs text-[#729B79] flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-success/10 border border-success/30 text-xs text-success-text flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
-                  <b className="font-mono uppercase text-[10px] block mb-0.5">Result</b>
-                  <span className="text-[#FBF9F5]/90">{uc.result}</span>
+                  <b className="font-mono text-[10px] block mb-0.5">Result</b>
+                  <span className="text-ink/90">{uc.result}</span>
                 </div>
               </div>
             </div>
           ))}
         </div>
       ) : (
-        <div className="glass-panel rounded-3xl p-8 sm:p-12 text-[#FBF9F5] space-y-10 shadow-glass-lg border border-white/[0.08] print:bg-white print:text-black print:border-none print:p-0">
+        <div className="glass-panel rounded-3xl p-8 sm:p-12 text-ink space-y-10 shadow-glass-lg border border-ink/[0.08] print:bg-white print:text-black print:border-none print:p-0">
           
           {/* Document Header */}
-          <div className="border-b border-white/[0.08] pb-8 text-center space-y-3 print:border-black">
-            <div className="flex justify-center items-center gap-2 text-xs font-mono font-bold tracking-widest uppercase text-[#D97043]">
+          <div className="border-b border-ink/[0.08] pb-8 text-center space-y-3 print:border-black">
+            <div className="flex justify-center items-center gap-2 text-xs font-mono font-bold text-accent-text">
               <span>ADA UNIVERSITY</span>
               <span>•</span>
               <span>SCHOOL OF INFORMATION TECHNOLOGIES AND ENGINEERING</span>
             </div>
-            <div className="text-xs text-[#8C847A] font-mono">
+            <div className="text-xs text-ink-3 font-mono">
               CSCI 3509: Intro to Software Engineering | Fall 2026
             </div>
 
             <div style={{ margin: '28px 0 20px 0' }}>
-              <div className="text-xs font-mono font-bold uppercase tracking-widest text-[#8C847A] mb-1">Project Proposal</div>
-              <h1 className="text-3xl sm:text-4xl font-serif font-normal tracking-tight text-[#FBF9F5] print:text-black">
+              <div className="text-xs font-mono font-bold text-ink-3 mb-1">Project Proposal</div>
+              <h1 className="text-3xl sm:text-4xl font-serif font-normal tracking-tight text-ink print:text-black">
                 Macar: Restaurant Operations &amp; Analytics Platform
               </h1>
             </div>
 
-            <div className="pt-2 flex flex-wrap justify-center gap-6 text-xs text-[#C5BCB1] font-mono print:text-black">
+            <div className="pt-2 flex flex-wrap justify-center gap-6 text-xs text-ink-2 font-mono print:text-black">
               <div><b>Project team:</b> Team 11</div>
               <div><b>Instructor:</b> Kamila Ismayilova</div>
               <div><b>Term:</b> Fall 2026</div>
@@ -228,29 +228,29 @@ export const ProposalView: React.FC = () => {
 
           {/* Team Contributions Table */}
           <div className="space-y-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[#D97043] flex items-center gap-2">
+            <h3 className="text-xs font-mono font-bold text-accent-text flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span>Team Members &amp; Responsibilities</span>
             </h3>
-            <div className="overflow-x-auto glass-card rounded-2xl border border-white/[0.07]">
+            <div className="overflow-x-auto glass-card rounded-2xl border border-ink/[0.07]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.02] text-[#8C847A] font-mono uppercase tracking-wider border-b border-white/[0.06]">
+                <thead className="bg-ink/[0.02] text-ink-3 font-mono border-b border-ink/[0.06]">
                   <tr>
                     <th className="p-4 w-1/3">Team Member (Student ID)</th>
                     <th className="p-4">Contribution</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04] text-[#C5BCB1]">
+                <tbody className="divide-y divide-ink/[0.04] text-ink-2">
                   <tr>
-                    <td className="p-4 font-serif font-medium text-sm text-[#FBF9F5]">Basam Abdulhakeem Ismaeel (18973)</td>
+                    <td className="p-4 font-serif font-medium text-sm text-ink">Basam Abdulhakeem Ismaeel (18973)</td>
                     <td className="p-4">Functional requirements matrix, Express + TypeScript menu-item CRUD routes, token auth, and ownership checks.</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-serif font-medium text-sm text-[#FBF9F5]">Balint Vasa (27721)</td>
+                    <td className="p-4 font-serif font-medium text-sm text-ink">Balint Vasa (27721)</td>
                     <td className="p-4">Business domain engines (recipe costing, WAC, P&amp;L), SQLite relational persistence, AI benchmark evaluation, and React integration.</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-serif font-medium text-sm text-[#FBF9F5]">Bilal Hasanov (17533)</td>
+                    <td className="p-4 font-serif font-medium text-sm text-ink">Bilal Hasanov (17533)</td>
                     <td className="p-4">Payload validation, duplicate/error handling, HTML greeting page, API test suites, and monitoring/Telegram alerting.</td>
                   </tr>
                 </tbody>
@@ -260,44 +260,44 @@ export const ProposalView: React.FC = () => {
 
           {/* Tech Stack */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-white/[0.06]">
-              <span className="text-[#D97043] font-mono text-sm font-bold">2.</span>
-              <h2 className="text-base font-serif font-medium text-[#FBF9F5]">Full-Stack Technology Stack</h2>
+            <div className="flex items-center gap-2 pb-2 border-b border-ink/[0.06]">
+              <span className="text-accent-text font-mono text-sm font-bold">2.</span>
+              <h2 className="text-base font-serif font-medium text-ink">Full-Stack Technology Stack</h2>
             </div>
 
-            <div className="overflow-x-auto glass-card rounded-2xl border border-white/[0.07]">
+            <div className="overflow-x-auto glass-card rounded-2xl border border-ink/[0.07]">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.02] text-[#8C847A] font-mono uppercase tracking-wider border-b border-white/[0.06]">
+                <thead className="bg-ink/[0.02] text-ink-3 font-mono border-b border-ink/[0.06]">
                   <tr>
                     <th className="p-4 w-1/4">Layer</th>
                     <th className="p-4 w-1/3">Technology</th>
                     <th className="p-4">Rationale</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04] text-[#C5BCB1]">
+                <tbody className="divide-y divide-ink/[0.04] text-ink-2">
                   <tr>
-                    <td className="p-4 font-serif font-medium text-[#FBF9F5]">Frontend (UI)</td>
-                    <td className="p-4 font-mono text-[#D97043] font-semibold">React 19, TypeScript, Tailwind CSS, Recharts</td>
+                    <td className="p-4 font-serif font-medium text-ink">Frontend (UI)</td>
+                    <td className="p-4 font-mono text-accent-text font-semibold">React 19, TypeScript, Tailwind CSS, Recharts</td>
                     <td className="p-4">Modular interactive UI connected via REST API proxy to the Express backend.</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-serif font-medium text-[#FBF9F5]">Backend API</td>
-                    <td className="p-4 font-mono text-[#D97043] font-semibold">Node.js 24, Express 4, TypeScript</td>
+                    <td className="p-4 font-serif font-medium text-ink">Backend API</td>
+                    <td className="p-4 font-mono text-accent-text font-semibold">Node.js 24, Express 4, TypeScript</td>
                     <td className="p-4">Server-side validation, Bearer RBAC guards, structured JSON envelopes, and telemetry middleware.</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-serif font-medium text-[#FBF9F5]">Database</td>
-                    <td className="p-4 font-mono text-[#D97043] font-semibold">Embedded SQLite (node:sqlite)</td>
+                    <td className="p-4 font-serif font-medium text-ink">Database</td>
+                    <td className="p-4 font-mono text-accent-text font-semibold">Embedded SQLite (node:sqlite)</td>
                     <td className="p-4">Relational schema with PK/FK/UNIQUE/CHECK constraints and ACID transactions for POS stock depletion.</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-serif font-medium text-[#FBF9F5]">AI Service</td>
-                    <td className="p-4 font-mono text-[#D97043] font-semibold">Server-Side Gemini (configured server model) + Rule Fallback</td>
+                    <td className="p-4 font-serif font-medium text-ink">AI Service</td>
+                    <td className="p-4 font-mono text-accent-text font-semibold">Server-Side Gemini (configured server model) + Rule Fallback</td>
                     <td className="p-4">API key stays strictly on backend; outputs pass rule checks or fall back deterministically.</td>
                   </tr>
                   <tr>
-                    <td className="p-4 font-serif font-medium text-[#FBF9F5]">Monitoring &amp; Alerting</td>
-                    <td className="p-4 font-mono text-[#D97043] font-semibold">System / Business / AI Metrics + Telegram Bot API</td>
+                    <td className="p-4 font-serif font-medium text-ink">Monitoring &amp; Alerting</td>
+                    <td className="p-4 font-mono text-accent-text font-semibold">System / Business / AI Metrics + Telegram Bot API</td>
                     <td className="p-4">Live threshold alerts sent via @MacarRestaurant_Bot with metric, measured value, threshold, and response steps.</td>
                   </tr>
                 </tbody>
@@ -307,45 +307,45 @@ export const ProposalView: React.FC = () => {
 
           {/* Section 4 Rules (Macar unified) */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 pb-2 border-b border-white/[0.06]">
-              <span className="text-[#D97043] font-mono text-sm font-bold">4.</span>
-              <h2 className="text-base font-serif font-medium text-[#FBF9F5]">Monitoring &amp; Alerting Rules (Macar)</h2>
+            <div className="flex items-center gap-2 pb-2 border-b border-ink/[0.06]">
+              <span className="text-accent-text font-mono text-sm font-bold">4.</span>
+              <h2 className="text-base font-serif font-medium text-ink">Monitoring &amp; Alerting Rules (Macar)</h2>
             </div>
 
-            <div className="overflow-x-auto glass-card rounded-2xl border border-white/[0.07]">
+            <div className="overflow-x-auto glass-card rounded-2xl border border-ink/[0.07]">
               <table className="w-full text-left text-xs font-mono">
-                <thead className="bg-white/[0.02] text-[#8C847A] uppercase tracking-wider border-b border-white/[0.06]">
+                <thead className="bg-ink/[0.02] text-ink-3 border-b border-ink/[0.06]">
                   <tr>
                     <th className="p-4">Category &amp; Metric</th>
                     <th className="p-4">Threshold</th>
                     <th className="p-4">Alert Payload Format</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.04] text-[#C5BCB1]">
+                <tbody className="divide-y divide-ink/[0.04] text-ink-2">
                   <tr>
-                    <td className="p-4 text-[#FBF9F5]">[SYSTEM] API Response Latency</td>
+                    <td className="p-4 text-ink">[SYSTEM] API Response Latency</td>
                     <td className="p-4">&gt; 1,500 ms</td>
-                    <td className="p-4 text-[#E8B85D]">[WARNING] Metric + Measured ms + Threshold + Steps</td>
+                    <td className="p-4 text-warn-text">[WARNING] Metric + Measured ms + Threshold + Steps</td>
                   </tr>
                   <tr>
-                    <td className="p-4 text-[#FBF9F5]">[SYSTEM] Server 5xx Error Rate</td>
+                    <td className="p-4 text-ink">[SYSTEM] Server 5xx Error Rate</td>
                     <td className="p-4">&gt;= 5 errors in 5 min</td>
-                    <td className="p-4 text-[#E0796B]">[ALERT] Metric + Error Count + Threshold + Steps</td>
+                    <td className="p-4 text-danger-text">[ALERT] Metric + Error Count + Threshold + Steps</td>
                   </tr>
                   <tr>
-                    <td className="p-4 text-[#FBF9F5]">[SYSTEM] Database Connectivity</td>
+                    <td className="p-4 text-ink">[SYSTEM] Database Connectivity</td>
                     <td className="p-4">&gt;= 3 consecutive failures</td>
-                    <td className="p-4 text-[#E0796B]">[ALERT] Metric + Fail Count + Threshold + Steps</td>
+                    <td className="p-4 text-danger-text">[ALERT] Metric + Fail Count + Threshold + Steps</td>
                   </tr>
                   <tr>
-                    <td className="p-4 text-[#FBF9F5]">[BUSINESS] Critical Ingredient Stockout</td>
+                    <td className="p-4 text-ink">[BUSINESS] Critical Ingredient Stockout</td>
                     <td className="p-4">&gt;= 1 ingredient at 0 stock</td>
-                    <td className="p-4 text-[#E0796B]">[ALERT] Metric + Depleted Item + Threshold + Steps</td>
+                    <td className="p-4 text-danger-text">[ALERT] Metric + Depleted Item + Threshold + Steps</td>
                   </tr>
                   <tr>
-                    <td className="p-4 text-[#FBF9F5]">[AI] AI Failures &amp; Latency</td>
+                    <td className="p-4 text-ink">[AI] AI Failures &amp; Latency</td>
                     <td className="p-4">&gt;= 3 failures or &gt; 8,000 ms</td>
-                    <td className="p-4 text-[#E8B85D]">[WARNING] Metric + Fail/ms + Threshold + Steps</td>
+                    <td className="p-4 text-warn-text">[WARNING] Metric + Fail/ms + Threshold + Steps</td>
                   </tr>
                 </tbody>
               </table>
