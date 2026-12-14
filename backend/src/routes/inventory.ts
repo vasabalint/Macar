@@ -155,7 +155,7 @@ export function createDeliveriesRouter(db: DatabaseSync): Router {
     return sendSuccess(res, 200, 'Deliveries retrieved successfully.', getAllDeliveries(db));
   });
 
-  router.post('/', (req, res) => {
+  router.post('/', requireRole('admin', 'manager'), (req, res) => {
     const check = validateDeliveryBody(req.body);
     if (!check.valid) {
       return sendError(res, 400, 'VALIDATION_ERROR', 'Invalid delivery payload.', check.details);

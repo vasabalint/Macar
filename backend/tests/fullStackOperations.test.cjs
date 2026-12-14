@@ -50,6 +50,13 @@ test('full-stack authentication, RBAC, SQLite constraints, atomic POS depletion,
       headers: { Authorization: `Bearer ${request.tokens.staff}` },
     });
     assert.equal(monRes.status, 403);
+
+    const deliveryRes = await request('POST', '/api/v1/deliveries', {
+      headers: staffHeaders,
+      body: JSON.stringify({ supplierId: 'sup-1', ingredientId: 'ing-2', quantity: 5, unitCost: 22 }),
+    });
+    assert.equal(deliveryRes.status, 403);
+    assert.equal(deliveryRes.body.error.code, 'FORBIDDEN');
   });
 
   await t.test('Atomic POS sale deducts recipe ingredients in SQLite and rolls back on insufficient stock', async () => {
