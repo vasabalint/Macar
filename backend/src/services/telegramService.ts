@@ -105,6 +105,10 @@ export class TelegramService {
       });
 
       if (res.ok) {
+        const result = (await res.json()) as { ok?: boolean };
+        if (result.ok !== true) {
+          return { status: 'failed', detail: 'Telegram did not confirm delivery.' };
+        }
         return {
           status: 'sent',
           detail: 'Delivered live to Telegram channel via @MacarRestaurant_Bot.',

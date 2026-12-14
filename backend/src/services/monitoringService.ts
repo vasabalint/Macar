@@ -17,7 +17,7 @@ export class MonitoringService {
   private telegram: TelegramService;
   private thresholds: MonitoringThresholds;
 
-  private recentLatenciesMs: number[] = [180, 240, 210];
+  private recentLatenciesMs: number[] = [];
   private errorTimestamps: number[] = [];
   private simulatedLatencyMs: number | null = null;
   private dbConsecutiveFailures = 0;
@@ -133,8 +133,8 @@ export class MonitoringService {
     this.aiTotalCalls += 1;
     this.lastAiLatencyMs = Math.round(latencyMs);
 
+    if (usedFallback) this.aiFallbackCalls += 1;
     if (usedFallback && reason && reason !== 'NO_API_KEY') {
-      this.aiFallbackCalls += 1;
       this.aiConsecutiveFailures += 1;
     } else if (!usedFallback) {
       this.aiConsecutiveFailures = 0;

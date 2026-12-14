@@ -112,11 +112,8 @@ export function createApp(options?: CreateAppOptions): MacarAppContext {
   });
 
   app.use(notFound);
-  app.use(
-    createErrorHandler(() => {
-      monitoring.recordServerError();
-    })
-  );
+  // The response-finish telemetry above counts each 5xx exactly once.
+  app.use(createErrorHandler());
 
   return { app, db, monitoring, aiService, telegram };
 }
