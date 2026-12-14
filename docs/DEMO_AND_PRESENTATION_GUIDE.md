@@ -1,46 +1,40 @@
-# Macar — 10-Minute Presentation & Live Demo Script (Criterion 5)
+# Macar: nine-minute presentation and demo
 
-**Constraints Checked:**
-- **Time Limit:** Strictly **<= 10 minutes** total (`9:00` target with `1:00` buffer).
-- **Everyone Speaks:** Equal speaking time across all 3 Team 11 members (**Balint Vasa**, **Basam Abdulhakeem Ismaeel**, **Bilal Hasanov**).
-- **Flow:** `Problem → Use Cases → System (FE + BE + DB) → AI → Monitoring → Live Demo (Zero Restarts)`.
+Target nine minutes, leaving one minute before the rubric's ten-minute cutoff. Everyone speaks. No restarts during the demonstration.
 
----
+## Before the presentation
 
-## Pre-Demo Checklist (30 Seconds Before Starting)
-1. Start backend + frontend once via `start_macar.bat` (or `npm run dev:backend` + `npm run dev:frontend`).
-2. Keep 3 browser tabs open:
-   - Tab 1: `http://localhost:5173` (Macar Web App — starting on **Overview & KPIs**)
-   - Tab 2: `http://localhost:3000/api/v1/greeting` (REST API Greeting & Contract Examples)
-   - Tab 3: Telegram Desktop / Phone open to `@MacarRestaurant_Bot`
-3. Verify `API Active` / `SQLite + API Active` green pill in the top header.
+1. Follow README setup on the final-project branch. Run npm test, npm run eval:ai, and npm run build. Current checks: 46 backend tests, 14 frontend domain tests, 12 fixture scenarios.
+2. Start backend on 3000 and frontend on 5173. Open the application and /api/v1/greeting.
+3. Check /api/v1/health. Sign in with email and password. Choosing a header account requires that account's password.
+4. Configure server .env with GEMINI_API_KEY and the Telegram bot token/chat ID. Run a provider request beforehand and confirm source=gemini. Test an alert yourself and confirm its message actually arrives. A configured key, an audit row, or mock_delivered alone does not prove receipt.
+5. Prepare the Telegram conversation on a phone or another visible window. Have the seeded manager/staff demo credentials from README ready. Use a separate staff browser session if switching would waste time.
+6. Keep the dataset ready. POS quantities are editable, so an insufficient-stock order does not require hundreds of clicks. Set up any test data before the timed demonstration.
 
----
+## Timed delivery
 
-## Timed Runbook
+| Time | Speaker | Content |
+| --- | --- | --- |
+| 0:00-0:45 | Basam | Problem: separate sales, recipe, stock, and scheduling records make restaurant operations hard to coordinate. Explain Macar without unsupported percentage-loss claims. |
+| 0:45-1:30 | Basam | Show the five use cases. Identify actors, goals, one alternative path, and the matching application screen. |
+| 1:30-3:00 | Balint | Explain React, Express, SQLite, the 11-table schema, recipe costing, and atomic sale writes. Show the architecture and database diagrams when the deck is ready. |
+| 3:00-4:00 | Balint | Explain the AI task, server-only key, rules, and fallback. The default model is gemini-flash-lite-latest. Report 12/12 fixture scenarios, not general model accuracy. The two injected recovery cases pass; a third case verifies valid output acceptance. |
+| 4:00-5:00 | Bilal | Explain five monitoring cards across system, business, and AI. Show threshold, reason, and response steps. Clarify that the latency card uses recent request measurements and the database counter checks the health route. |
+| 5:00-6:30 | Basam | Live POS demo: staff records two pilaf portions; show ingredient deductions and updated inventory. Set quantity to 999 and show insufficient-stock rejection without a partial sale. Show a staff restriction. |
+| 6:30-7:30 | Balint | Live manager demo: recipe cost flag, delivery/WAC, shift conflict. Generate an AI digest. Use All Recorded Sales for the seeded dataset; date windows use UTC and current stock warnings remain current. |
+| 7:30-8:45 | Bilal | Trigger a labeled incident simulation. Show the audit record's metric/value/threshold and the actual received Telegram notification. Restore nominal telemetry. An audit row marked mock_delivered must be described as a simulation and leaves the live receipt requirement incomplete. |
+| 8:45-9:00 | Bilal | State verified checks and the remaining prototype limits. Finish and invite questions. |
 
-### Part 1 — Problem, Use Cases & Live Operations Demo (`0:00 – 3:15` | Speaker: **Basam Abdulhakeem Ismaeel — 18973**)
-- **0:00 – 1:00 (Problem & Architecture):** Explain how Baku independent restaurants lose 5–12% margin due to disconnected Excel sheets, manual shift WhatsApp chats, and unlinked POS stock. Introduce **Macar** (React + Express TypeScript + SQLite).
-- **1:00 – 1:45 (Use Cases):** Open **Use Cases & Docs** tab inside Macar and highlight **UC-01 through UC-05** (actors, steps, error paths, results).
-- **1:45 – 3:15 (Live Demo — UC-01, UC-02, UC-04):**
-  1. Switch user persona in Header (`Staff: Leyla`) → try clicking **Operating P&L** or creating a dish → show server-enforced RBAC (`403 FORBIDDEN` / `LOCKED`).
-  2. In **POS Terminal**, order `2x Royal Shah Pilaf` → click **Execute Sale & Deduct Stock** → show atomic SQLite deduction receipt.
-  3. Show **UC-01 Error Path**: attempt `999x` order → show `409 INSUFFICIENT_STOCK` atomic rollback.
-  4. Switch back to `Admin: Bálint`, open **Staff Shifts**, and trigger a live overlap check warning (`UC-04`).
+## Accurate statements
 
-### Part 2 — Backend, SQLite Database, REST API & AI Feature (`3:15 – 6:30` | Speaker: **Balint Vasa — 27721**)
-- **3:15 – 4:15 (System & Database):** Explain the SQLite schema (`11` tables with `PK`, `FK`, `UNIQUE`, `CHECK` constraints) and show Tab 2 (`http://localhost:3000/api/v1/greeting`) demonstrating the integrated Assignment 2 REST API (`/api/v1/menu-items` CRUD, strict validation, `409` duplicate checks).
-- **4:15 – 5:15 (Live Demo — UC-03 & UC-02):** In **Menu & Recipes**, expand `Royal Shah Pilaf` (`>35% Cost` flag); in **Inventory & Stock**, record a supplier delivery (`UC-03`) to replenish `Prime Ribeye Beef` and show Weighted Average Cost updating.
-- **5:15 – 6:30 (AI Feature — UC-05 & Criterion 3):**
-  1. Open **AI Operational Copilot** → show **Server Key Secured (Off-Frontend)** badge.
-  2. Click **Generate Digest** (`FR-10`) and **Formulate Recommendations** (`FR-11`) → highlight output rule-validation pass badge and latency (`ms`).
-  3. Explain why we chose grounded Gemini 2.5 Flash + deterministic heuristic fallback, and state the measured benchmark (`12/12 = 100%` pass rate, `5/5` malformed outputs rejected, `0.6 ms` heuristic mean latency).
+- SQLite is the real persistent database. It is allowed by the instructor. There is no JSON-file database.
+- Unavailable dishes cannot be sold. Dishes with historical sales cannot be deleted; managers can mark them unavailable instead.
+- Invalid calendar dates and nonboolean overlap overrides are rejected by the server.
+- Summary rules check format and key financial figures. They do not prove every sentence is factual. Savings are suggestions.
+- Eight seconds is the slow-AI alert threshold. The provider request timeout is fifteen seconds.
+- The UI benchmark percentages describe documented fixture results. They are not live production accuracy measurements.
+- Demo credentials/tokens are seeded. Password hashing, expiring sessions, and larger-scale deployment hardening are future work.
 
-### Part 3 — Monitoring, Live Telegram Alert & Wrap-Up (`6:30 – 9:00` | Speaker: **Bilal Hasanov — 17533**)
-- **6:30 – 7:30 (Monitoring Architecture):** Open **Monitoring & Alerts** → walk through the **5 metrics** across **System** (Latency, 5xx, DB), **Business** (Critical Stockouts / Orders), and **AI** (Failure Streak & Latency), pointing out each threshold's 1-sentence reason and written Incident Response Playbook.
-- **7:30 – 8:30 (Live Alert Demo):**
-  1. Click **`4. [BUSINESS] Critical Stockout`** simulation button (and/or **Send Live Test Alert**).
-  2. Show the SQLite Alert Audit Log entry containing **Metric**, **Current Value**, and **Threshold**.
-  3. Show the live push notification received on `@MacarRestaurant_Bot` in Telegram.
-  4. Click **Restore Nominal Telemetry**.
-- **8:30 – 9:00 (Closing):** Summarize test suite verification (`37` backend API/SQLite tests + `14` domain unit tests + `12` AI evaluation scenarios) and invite questions.
+## Final evidence still required
+
+A live Gemini success, an actually received notification, a timed all-member rehearsal without restarts, a final claim-by-claim slide review, and submission of the one-page disclosure. These cannot be established by a script or a test count alone.

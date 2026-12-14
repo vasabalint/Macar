@@ -124,7 +124,7 @@ DevOps Incident Lifecycle
 - **Data Visualization Engine:** Recharts 2.12 (AreaChart, PieChart, BarChart)
 - **State & Data Layer:** Reactive Observer Store (`store.ts`) with LocalStorage Persistence
 - **AI Intelligence:** Dual-layer architecture:
-  - Primary: Google Gemini 2.5 Flash API
+  - Primary: Google Gemini (configured server model) API
   - Fallback: Offline Rule-Based Operational Heuristic Engine
 - **Alert Dispatcher:** Official Telegram Bot API (`https://api.telegram.org/bot<token>/sendMessage`) with Sandbox Event Logging
 

@@ -15,7 +15,7 @@ Every use case below is implemented end-to-end across the React frontend, Expres
   4. Backend starts an atomic SQLite `BEGIN IMMEDIATE` transaction, aggregates required recipe quantities, validates `currentStock >= required`, updates `ingredients`, inserts into `sales` and `sale_items`, and commits.
   5. Backend checks whether any ingredient dropped to `0` (Business stockout metric) and returns the exact per-ingredient deduction receipt.
 - **Error / Alternative Path:**
-  - *Insufficient Stock:* If the order requests more units than raw inventory can fulfill (e.g., `999x Royal Shah Pilaf`), the backend rejects the transaction with `409 INSUFFICIENT_STOCK`, rolls back completely so zero partial deductions occur, and surfaces a toast alert in the POS Terminal.
+  - *Insufficient Stock:* If the order requests more units than raw inventory can fulfill (e.g., `999x Royal Shah Pilaf`), the backend rejects the transaction with `409 INSUFFICIENT_STOCK`, rejects the order before writing, so zero partial deductions occur, and surfaces a toast alert in the POS Terminal.
   - *Empty Order / Bad Input:* Returns `400 VALIDATION_ERROR`.
 - **Result:** Sale revenue is persisted in SQLite, raw ingredient stock is accurately depleted, and the header low-stock badge updates in real time.
 - **Where to Find in Demo:** Sidebar → **POS Terminal** → click **Execute Sale & Deduct Stock** → inspect **Inventory & Stock**.
@@ -80,10 +80,10 @@ Every use case below is implemented end-to-end across the React frontend, Expres
 - **Preconditions:** Authenticated user holds `manager` or `admin` role.
 - **Main Steps:**
   1. Actor opens **AI Operational Copilot**, selects a reporting period, and clicks **Generate Digest** (`POST /api/v1/ai/summary`) or **Formulate Recommendations** (`POST /api/v1/ai/recommendations`).
-  2. Backend queries live SQLite sales, recipe margins, and low-stock items, and calls Google Gemini 2.5 Flash using the server-only `GEMINI_API_KEY`.
+  2. Backend queries live SQLite sales, recipe margins, and low-stock items, and calls Google Gemini (configured server model) using the server-only `GEMINI_API_KEY`.
   3. Backend validates AI output against format, length, enum, and AZN-quantification rules (`validateAISummaryOutput`, `validateAIRecommendationsOutput`).
   4. UI displays the verified prose summary or recommendation cards alongside engine source, rule-check status, and response latency (`ms`).
 - **Error / Alternative Path:**
   - *Missing Key, Upstream Error, or Rule Check Failure:* If `GEMINI_API_KEY` is unconfigured, Gemini times out/returns 5xx, or the LLM emits markdown code blocks / invalid JSON / missing AZN metrics, the backend logs the reason, updates AI monitoring telemetry, and safely returns deterministic SQLite-grounded heuristics.
-- **Result:** Managers receive accurate, actionable insights in under a second with zero unhandled crashes and zero exposed credentials.
+- **Result:** Managers receive rule-checked summaries and suggestions with the engine source and latency shown. Cloud response times vary.
 - **Where to Find in Demo:** Sidebar → **AI Operational Copilot**.

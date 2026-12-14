@@ -9,6 +9,7 @@
 ## 1. Authentication & Role-Based Access Control (RBAC)
 
 All operational endpoints require a Bearer token via `Authorization: Bearer <token>`.
+Login requires email and password. A user ID alone cannot create a session.
 
 ### Obtaining a Token (`POST /api/v1/auth/login`)
 ```http
@@ -57,6 +58,10 @@ Seeded accounts & deterministic test tokens:
 ```
 
 Standard codes: `400 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `405 METHOD_NOT_ALLOWED` (includes `Allow`), `409 CONFLICT` / `INSUFFICIENT_STOCK` / `SHIFT_CONFLICT`, `413` (`>100kb`), `415` (unsupported encoding), `500 INTERNAL_ERROR`.
+
+Deleting a dish referenced by historical sales returns `409 CONFLICT`. Set `isAvailable: false` through PUT instead. Sales of unavailable dishes return `409 CONFLICT` without changing stock or sales. Shift and expense dates must be real calendar dates. Shift `allowOverlap` must be a JSON boolean.
+
+AI summary periods are `all recorded sales` (default), `today`, `past 7 days`, `this month`, and `current quarter`. Date windows use UTC and exclude future transactions. Inventory and recipe warnings describe current stock and costs. Dashboard/P&L totals cover all recorded data. AI recommendations are estimates for manager review.
 
 ---
 

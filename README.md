@@ -6,7 +6,7 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Gemini](https://img.shields.io/badge/Gemini-server%20integration-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Telegram](https://img.shields.io/badge/Telegram-Bot%20Alerts-2CA5E0?logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
 
 **Course:** CSCI 3509: Intro to Software Engineering (Fall 2026)  
@@ -37,7 +37,9 @@ git clone https://github.com/vasabalint/Macar.git
 cd Macar
 cp .env.example .env
 ```
-*(Optional for live cloud AI & Telegram delivery)* Edit `.env` to add your server-side `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`. Without external keys, Macar automatically runs with its deterministic SQLite-grounded AI fallback and in-app audit stream.
+In PowerShell, use `Copy-Item .env.example .env`. Keep `.env` private. Add `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID` for live provider calls and Telegram delivery. Without them, the application uses heuristic summaries and simulated alerts. Those modes do not prove live integration or notification receipt. The Gemini model defaults to `gemini-flash-lite-latest` and can be overridden with `GEMINI_MODEL`.
+
+Final-project development belongs on `main`. Assignment 2 is preserved at [`assignment2-rest-api-for-kamila`](https://github.com/vasabalint/Macar/tree/assignment2-rest-api-for-kamila).
 
 ### 2. Install Dependencies
 ```bash
@@ -67,12 +69,14 @@ Demo accounts seeded automatically in SQLite (`backend/data/macar.sqlite`):
 - **Manager (`manager`):** `bilal@macar.az` / `macar-manager` (Bearer token: `user-a-token`)
 - **Staff (`staff`):** `leyla@macar.az` / `macar-staff` (Bearer token: `staff-token`)
 
+The application opens a sign-in screen. Enter an account's email and password. Choosing another user in the header opens a credential form; it does not grant access without a password. Use Sign out to end the browser session. Seeded credentials and fixed API tokens are for the course demonstration. Password hashing and expiring sessions remain production hardening work.
+
 ---
 
 ## Automated Tests & AI Benchmark
 
 ```bash
-# Run all 37 backend API, SQLite, RBAC, POS, AI & monitoring tests + 14 frontend domain tests
+# Run 46 backend tests and 14 frontend domain tests
 npm test
 
 # Run the 12-scenario AI output validation & fallback evaluation suite
@@ -139,7 +143,7 @@ TEAM PROJECT/
 │   │   ├── validation/             # Strict payload & query validators
 │   │   ├── views/                  # Responsive HTML greeting page + endpoint examples
 │   │   └── scripts/evaluateAi.ts   # 12-scenario AI benchmark script
-│   ├── tests/                      # 37 automated HTTP, SQLite, RBAC, AI & monitoring tests
+│   ├── tests/                      # API, SQLite, RBAC, AI and monitoring regression tests
 │   └── examples/requests.http
 └── frontend/
     └── src/
