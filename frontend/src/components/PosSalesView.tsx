@@ -157,7 +157,8 @@ export const PosSalesView: React.FC<{ setTab: (t: string) => void }> = ({ setTab
             {filteredDishes.map(dish => (
               <div
                 key={dish.id}
-                onClick={() => addToCart(dish.id)}
+                onClick={() => { if (dish.isAvailable !== false) addToCart(dish.id); }}
+                aria-disabled={dish.isAvailable === false}
                 className="glass-card-interactive p-5 rounded-2xl cursor-pointer flex flex-col justify-between group"
               >
                 <div>

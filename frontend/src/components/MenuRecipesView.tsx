@@ -16,6 +16,7 @@ export const MenuRecipesView: React.FC = () => {
   const [category, setCategory] = useState<MenuItem['category']>('Main Course');
   const [sellingPrice, setSellingPrice] = useState(25.00);
   const [description, setDescription] = useState('');
+  const [isAvailable, setIsAvailable] = useState(true);
   const [recipeItems, setRecipeItems] = useState<RecipeIngredient[]>([
     { ingredientId: ingredients[0]?.id || '', quantity: 0.3, unit: ingredients[0]?.unit || 'kg' }
   ]);
@@ -28,6 +29,7 @@ export const MenuRecipesView: React.FC = () => {
     setCategory('Main Course');
     setSellingPrice(25.00);
     setDescription('');
+    setIsAvailable(true);
     setRecipeItems([
       { ingredientId: ingredients[0]?.id || '', quantity: 0.3, unit: ingredients[0]?.unit || 'kg' }
     ]);
@@ -40,6 +42,7 @@ export const MenuRecipesView: React.FC = () => {
     setCategory(dish.category);
     setSellingPrice(dish.sellingPrice);
     setDescription(dish.description);
+    setIsAvailable(dish.isAvailable !== false);
     setRecipeItems(
       dish.recipe && dish.recipe.length > 0
         ? dish.recipe.map(r => ({ ...r }))
@@ -88,7 +91,7 @@ export const MenuRecipesView: React.FC = () => {
         category,
         sellingPrice: Number(sellingPrice),
         description,
-        isAvailable: true,
+        isAvailable,
         recipe: recipeItems
       };
 
@@ -325,6 +328,10 @@ export const MenuRecipesView: React.FC = () => {
             </div>
 
             <div>
+              <label className="flex items-center gap-2 text-xs text-[#C5BCB1] mb-3">
+                <input type="checkbox" checked={isAvailable} onChange={e => setIsAvailable(e.target.checked)} />
+                Available for sale
+              </label>
               <label className="block text-xs font-mono uppercase text-[#8C847A] mb-1">Culinary Description</label>
               <textarea
                 value={description}

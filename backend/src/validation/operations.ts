@@ -26,6 +26,12 @@ function isPositiveFinite(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v) && v > 0;
 }
 
+function isCalendarDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function validateIngredientBody(body: unknown, isPartial = false): OpValidationResult<{
   name?: string;
   category?: IngredientCategory;
@@ -246,7 +252,7 @@ export function validateShiftBody(body: unknown): OpValidationResult<{
   if (!isNonEmptyString(r.role)) {
     details.push({ field: 'role', message: 'Shift role is required.' });
   }
-  if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+  if (!isCalendarDate(r.date)) {
     details.push({ field: 'date', message: 'Date is required in YYYY-MM-DD format.' });
   }
   const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -255,6 +261,12 @@ export function validateShiftBody(body: unknown): OpValidationResult<{
   }
   if (typeof r.endTime !== 'string' || !timeRegex.test(r.endTime)) {
     details.push({ field: 'endTime', message: 'endTime must be in HH:mm format.' });
+  }
+  if (typeof r.startTime === 'string' && typeof r.endTime === 'string' && timeRegex.test(r.startTime) && timeRegex.test(r.endTime) && r.endTime <= r.startTime) {
+    details.push({ field: 'endTime', message: 'End time must be later than start time.' });
+  }
+  if (r.allowOverlap !== undefined && typeof r.allowOverlap !== 'boolean') {
+    details.push({ field: 'allowOverlap', message: 'allowOverlap must be a boolean.' });
   }
   if (
     r.status !== undefined &&
@@ -273,7 +285,7 @@ export function validateShiftBody(body: unknown): OpValidationResult<{
       startTime: r.startTime as string,
       endTime: r.endTime as string,
       status: (r.status as ShiftStatus) || 'scheduled',
-      allowOverlap: Boolean(r.allowOverlap),
+      allowOverlap: r.allowOverlap === true,
     },
   };
 }
@@ -290,7 +302,7 @@ export function validateExpenseBody(body: unknown): OpValidationResult<{
   const r = body as Record<string, unknown>;
   const details: ErrorDetail[] = [];
 
-  if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+  if (!isCalendarDate(r.date)) {
     details.push({ field: 'date', message: 'Date is required in YYYY-MM-DD format.' });
   }
   if (typeof r.category !== 'string' || !(EXPENSE_CATEGORIES as readonly string[]).includes(r.category)) {

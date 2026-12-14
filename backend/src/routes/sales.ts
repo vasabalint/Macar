@@ -28,6 +28,9 @@ export function createSalesRouter(db: DatabaseSync, monitoring: MonitoringServic
       if (!menuMap.has(entry.menuItemId)) {
         return sendError(res, 404, 'NOT_FOUND', `Menu item "${entry.menuItemId}" does not exist.`);
       }
+      if (!menuMap.get(entry.menuItemId)!.isAvailable) {
+        return sendError(res, 409, 'CONFLICT', `Menu item "${entry.menuItemId}" is unavailable.`);
+      }
     }
 
     const depletion = calculateOrderStockDepletion(items, menuItems, ingredients);

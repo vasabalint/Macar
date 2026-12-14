@@ -236,8 +236,7 @@ export function createMenuItemsRouter(db: DatabaseSync): Router {
       .get(req.params.id) as { cnt: number };
 
     if (usedInSales.cnt > 0) {
-      // Soft-unavailable or return clear conflict if referenced by historical sales FK
-      db.prepare('DELETE FROM sale_items WHERE menu_item_id = ?').run(req.params.id);
+      return sendError(res, 409, 'CONFLICT', 'This dish has recorded sales. Mark it unavailable to preserve sales history.');
     }
 
     db.prepare('DELETE FROM menu_items WHERE id = ?').run(req.params.id);
