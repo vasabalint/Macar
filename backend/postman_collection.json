@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "Macar Restaurant Platform API (Full-Stack SQLite v2)",
+    "description": "Complete REST API collection for CSCI 3509 Team 11 covering Menu CRUD, Auth/RBAC, Atomic POS Sales, Deliveries, AI Copilot, and Monitoring.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "adminToken", "value": "admin-token" },
+    { "key": "managerToken", "value": "user-a-token" },
+    { "key": "staffToken", "value": "staff-token" }
+  ],
+  "item": [
+    {
+      "name": "1. Public Greeting & Health",
+      "item": [
+        {
+          "name": "GET HTML Greeting Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/greeting" }
+        },
+        {
+          "name": "GET Health & SQLite Status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth & RBAC",
+      "item": [
+        {
+          "name": "POST Login (Valid Credentials)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"balint@macar.az\",\n  \"password\": \"macar-admin\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "POST Expenses as Staff (Expect 403 FORBIDDEN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"date\": \"2026-10-22\",\n  \"category\": \"Utilities\",\n  \"amount\": 100,\n  \"description\": \"Staff RBAC check\"\n}" },
+            "url": "{{baseUrl}}/expenses"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Menu Items CRUD",
+      "item": [
+        {
+          "name": "GET Menu Items",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/menu-items?page=1&perPage=10"
+          }
+        },
+        {
+          "name": "POST Create Menu Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{managerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Lula Kebab Deluxe\",\n  \"category\": \"Main Course\",\n  \"sellingPrice\": 18.5,\n  \"description\": \"Spiced lamb kebab with lavash\",\n  \"recipe\": [{ \"ingredientId\": \"ing-1\", \"quantity\": 0.25, \"unit\": \"kg\" }]\n}" },
+            "url": "{{baseUrl}}/menu-items"
+          }
+        },
+        {
+          "name": "GET Missing Menu Item (Expect 404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/menu-items/menu-999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. POS Sales, AI & Monitoring",
+      "item": [
+        {
+          "name": "POST POS Sale (Atomic SQLite Deduction)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{staffToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"items\": [{ \"menuItemId\": \"menu-1\", \"quantity\": 1 }]\n}" },
+            "url": "{{baseUrl}}/sales"
+          }
+        },
+        {
+          "name": "POST AI Operational Summary",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"period\": \"past 7 days\"\n}" },
+            "url": "{{baseUrl}}/ai/summary"
+          }
+        },
+        {
+          "name": "GET Monitoring Status (System, Business, AI)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/monitoring/status"
+          }
+        },
+        {
+          "name": "POST Simulate Critical Stockout Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"scenario\": \"critical_stockout\"\n}" },
+            "url": "{{baseUrl}}/monitoring/simulate"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,125 +1,150 @@
-# Macar
+# Macar: Full-Stack Restaurant Operations & Analytics Platform
 
-Macar is a restaurant operations project for managing menus, recipes, stock, suppliers, sales, and staff schedules. The full project is still being developed. This repository's running API prototype covers menu items, with mock users, access control, validation, and an HTML greeting page.
+[![Node.js](https://img.shields.io/badge/Node.js-24+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.21-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)](https://nodejs.org/api/sqlite.html)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Telegram](https://img.shields.io/badge/Telegram-Bot%20Alerts-2CA5E0?logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
 
-## Install and run
+**Course:** CSCI 3509: Intro to Software Engineering (Fall 2026)  
+**Institution:** ADA University, School of Information Technologies and Engineering (SITE)  
+**Instructor:** Kamila Ismayilova  
+**Team 11:**
+- **Balint Vasa** (`27721`)
+- **Basam Abdulhakeem Ismaeel** (`18973`)
+- **Bilal Hasanov** (`17533`)
 
-You need Git, Node.js, and npm. Development and tests have been run with Node.js 24. No database, API keys, or `.env` file are needed for this prototype.
+---
 
-```sh
+## Executive Summary
+
+**Macar** is an integrated full-stack restaurant operations and analytics platform built with **React + TypeScript + Vite**, an **Express + TypeScript** REST API, and an embedded **SQLite** relational database (`node:sqlite`). It connects front-of-house POS sales directly to back-of-house inventory depletion, recipe food-cost calculation, supplier deliveries, shift conflict detection, operating P&L analytics, server-side AI insights, and live Telegram monitoring alerts.
+
+---
+
+## Setup From Scratch
+
+### Prerequisites
+- **Node.js 24+** (uses built-in `node:sqlite` — no external database installation needed)
+- **npm** and **Git**
+
+### 1. Clone & Configure Environment
+```bash
 git clone https://github.com/vasabalint/Macar.git
 cd Macar
-npm ci
-npm run dev
+cp .env.example .env
 ```
+*(Optional for live cloud AI & Telegram delivery)* Edit `.env` to add your server-side `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, and `TELEGRAM_CHAT_ID`. Without external keys, Macar automatically runs with its deterministic SQLite-grounded AI fallback and in-app audit stream.
 
-Open [the greeting page](http://localhost:3000/api/v1/greeting) in your browser. The default port is `3000`. The dev command restarts the server when source files change; stop it with Ctrl+C.
-
-To build and run the compiled version instead:
-
-```sh
-npm run build
-npm start
+### 2. Install Dependencies
+```bash
+npm run install:all
 ```
+*(On Windows PowerShell if `npm.ps1` execution policy is restricted, use `npm.cmd` instead of `npm`, or double-click `start_macar.bat`.)*
 
-To use another port, set `PORT` before starting. In PowerShell:
+### 3. Run Both Backend & Frontend
+- **Windows 1-Click Launch:** Double-click [`start_macar.bat`](./start_macar.bat) (launches Backend on `:3000` and Frontend on `:5173`).
+- **Manual (Two Terminals):**
+  ```bash
+  # Terminal 1 — Express + SQLite Backend (http://localhost:3000)
+  npm run dev:backend
 
-```powershell
-$env:PORT = '3001'
-npm run dev
-```
+  # Terminal 2 — React + Vite Frontend (http://localhost:5173)
+  npm run dev:frontend
+  ```
 
-The examples below assume port `3000`. Run only one server on a given port.
+### Key URLs & Demo Accounts
+- **Web Application:** `http://localhost:5173`
+- **Public API Greeting & Examples:** `http://localhost:3000/api/v1/greeting`
+- **API Health & SQLite Readiness:** `http://localhost:3000/api/v1/health`
 
-## What you can try
+Demo accounts seeded automatically in SQLite (`backend/data/macar.sqlite`):
+- **Admin (`admin`):** `balint@macar.az` / `macar-admin` (Bearer token: `admin-token`)
+- **Manager (`manager`):** `basam@macar.az` / `macar-manager` (Bearer token: `user-b-token`)
+- **Manager (`manager`):** `bilal@macar.az` / `macar-manager` (Bearer token: `user-a-token`)
+- **Staff (`staff`):** `leyla@macar.az` / `macar-staff` (Bearer token: `staff-token`)
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/greeting` | Project overview, team details, and expandable API examples |
-| GET | `/api/v1/menu-items` | List items with pagination and category filtering |
-| GET | `/api/v1/menu-items/:id` | Get one item |
-| POST | `/api/v1/menu-items` | Create an item |
-| PUT | `/api/v1/menu-items/:id` | Replace an item's editable fields |
-| DELETE | `/api/v1/menu-items/:id` | Delete an item |
+---
 
-The greeting page is public. All menu-item routes need a bearer token:
+## Automated Tests & AI Benchmark
 
-| User | Token | Access |
-| --- | --- | --- |
-| User A | `user-a-token` | Only their own items |
-| User B | `user-b-token` | Only their own items |
-| Administrator | `admin-token` | All items |
-
-These are mock tokens included for the assignment. There is no login endpoint.
-
-For example, in PowerShell:
-
-```powershell
-Invoke-RestMethod 'http://localhost:3000/api/v1/menu-items' -Headers @{ Authorization = 'Bearer user-a-token' }
-```
-
-Or with curl (`curl.exe` in Windows PowerShell):
-
-```sh
-curl -H "Authorization: Bearer user-a-token" http://localhost:3000/api/v1/menu-items
-```
-
-In Postman, select **Authorization > Bearer Token** and paste a token. For POST and PUT, select **Body > raw > JSON**.
-
-See [API.md](docs/API.md) for field rules, responses, and errors. [requests.http](examples/requests.http) contains example requests for CRUD, validation, authentication, and ownership checks. You can send them with a REST client that supports `.http` files, or copy them into Postman.
-
-## Mock data and scope
-
-The server starts with three items owned by User A (`item_101` to `item_103`) and three owned by User B (`item_201` to `item_203`). `item_999` does not exist in the initial data and can demonstrate a 404.
-
-Data is stored in memory. **All changes reset when the server restarts**, including restarts triggered by the dev watcher. New IDs start at `item_301` in a fresh process.
-
-Regular users get 404 when requesting another user's item, so the response does not reveal whether a private item exists. Administrators can read, update, and delete any owner's items. An item created by the administrator belongs to the administrator.
-
-Inventory, sales, staff scheduling, AI summaries, and a persistent database are not connected to this API yet. Earlier food-cost and inventory calculations are kept in `drafts/business/`. These drafts are separate from the running API; the TypeScript build compiles `server/`.
-
-## Project structure
-
-```text
-server/           API source code and greeting page
-tests/            Automated tests
-docs/             API documentation
-examples/         HTTP requests to try
-drafts/business/  Earlier business-logic drafts
-README.md         Setup and project overview
-CONTRIBUTORS.md   Team members and responsibilities
-```
-
-## Tests
-
-```sh
+```bash
+# Run all 37 backend API, SQLite, RBAC, POS, AI & monitoring tests + 14 frontend domain tests
 npm test
+
+# Run the 12-scenario AI output validation & fallback evaluation suite
+npm run eval:ai
+
+# Compile production TypeScript builds for both backend and frontend
+npm run build
 ```
 
-This compiles the server and runs Node's test runner. Tests cover validation, duplicate handling, authentication, error responses, supported methods, and the greeting endpoint. HTTP tests use temporary ports and their own process data, so they do not change the server running on port 3000.
+---
 
-## Team
-
-| Member | Student ID | Main work |
-| --- | --- | --- |
-| Bilal Hasanov | 17533 | Worked on validation, duplicate checks, and error handling, and tightened token parsing. Built the greeting page and its endpoint examples, and wrote tests for the API. |
-| Basam Ismaeel | 18973 | Set up the backend in Express and TypeScript and added the mock data. Wrote the menu-item CRUD routes, token authentication, and ownership checks, including filtering and pagination. |
-| Balint Vasa | 27721 | Started the project structure and wrote the recipe and food-cost calculations. Added menu-item profit calculations and the weighted average cost calculation used for inventory. |
-
-See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the responsibilities of each member.
-
-### Commit counts
-
-Output of `git shortlog -sn --all`:
+## System Architecture
 
 ```text
-    16	vasabalint
-    11	bilalhasanov2005
-     5	Bilal Hasanov
-     5	basamismaeel070-afk
-     5	bismaeel18973
+React + TypeScript + Vite (:5173)
+        │  /api/v1/* (Bearer Token Auth)
+        ▼
+Express + TypeScript Backend (:3000)
+  ├── Middleware: Telemetry (Latency/5xx), JSON Parser (100KB), Bearer Auth & RBAC (401/403)
+  ├── Domain Layer: Food Costing (>35% Flag), Weighted Average Cost, Shift Overlap, P&L
+  ├── AI Service: Server-only GEMINI_API_KEY + Rule Validator + Heuristic Fallback
+  ├── Monitoring Service: System + Business + AI Thresholds ──► Telegram Bot API
+  └── Relational SQLite (node:sqlite): 11 tables with PK, FK, UNIQUE, CHECK & ACID Transactions
 ```
 
-## Demo video
+---
 
-YouTube link (resubmitted because the original screen recording froze while the audio continued): [Watch the corrected demo](https://youtu.be/kEezqhXJ6tM)
+## Rubric & Project Documentation Index
+
+- **Formal Use Cases (Criterion 1):** [`docs/USE_CASES.md`](./docs/USE_CASES.md) (`UC-01` to `UC-05` with actors, steps, error paths, results, and demo locations)
+- **REST API Reference (Criterion 2):** [`API.md`](./API.md), [`backend/examples/requests.http`](./backend/examples/requests.http), [`backend/postman_collection.json`](./backend/postman_collection.json)
+- **AI Feature Evaluation (Criterion 3):** [`docs/AI_EVALUATION.md`](./docs/AI_EVALUATION.md) (`12/12` test-set pass rate, rule checks, off-frontend key policy)
+- **Monitoring & Incident Runbook (Criterion 4):** [`docs/MONITORING_RUNBOOK.md`](./docs/MONITORING_RUNBOOK.md) (System, Business, and AI metrics, threshold justifications, response playbooks)
+- **10-Min Presentation & Demo Script (Criterion 5):** [`docs/DEMO_AND_PRESENTATION_GUIDE.md`](./docs/DEMO_AND_PRESENTATION_GUIDE.md)
+- **AI-Use Disclosure (Criterion 6):** [`AI_USE_DISCLOSURE.md`](./AI_USE_DISCLOSURE.md)
+- **Team Contributions:** [`CONTRIBUTORS.md`](./CONTRIBUTORS.md)
+
+---
+
+## Repository Structure
+
+```text
+TEAM PROJECT/
+├── .github/workflows/ci.yml        # Automated CI: Backend tests, AI eval, Frontend build & domain tests
+├── .env.example                    # Server environment template (no real secrets committed)
+├── AI_USE_DISCLOSURE.md            # 1-page AI-use disclosure
+├── API.md                          # REST API v1 contract documentation
+├── CONTRIBUTORS.md                 # Team 11 members, Student IDs & contributions
+├── PROJECT_PROPOSAL_FILLED.md      # Course project proposal (FR-01 to FR-14)
+├── start_macar.bat                 # Windows 1-click full-stack launcher
+├── docs/
+│   ├── USE_CASES.md                # 5 structured use cases (UC-01 to UC-05)
+│   ├── AI_EVALUATION.md            # AI rationale, validation rules & benchmark results
+│   ├── MONITORING_RUNBOOK.md       # System/Business/AI metrics & response steps
+│   └── DEMO_AND_PRESENTATION_GUIDE.md
+├── backend/
+│   ├── src/
+│   │   ├── config/env.ts           # .env loader
+│   │   ├── db/                     # SQLite schema (PK/FK/CHECK), seed & queries
+│   │   ├── domain/                 # Shared food cost, WAC & scheduling domain logic
+│   │   ├── middleware/             # Bearer auth, RBAC, 405 Allow & error envelopes
+│   │   ├── routes/                 # Greeting, Auth, Menu CRUD, Inventory, Sales, Shifts, Expenses, AI, Monitoring
+│   │   ├── services/               # Server AI service, Monitoring engine & Telegram dispatcher
+│   │   ├── validation/             # Strict payload & query validators
+│   │   ├── views/                  # Responsive HTML greeting page + endpoint examples
+│   │   └── scripts/evaluateAi.ts   # 12-scenario AI benchmark script
+│   ├── tests/                      # 37 automated HTTP, SQLite, RBAC, AI & monitoring tests
+│   └── examples/requests.http
+└── frontend/
+    └── src/
+        ├── business/               # Pure domain logic + 14 passing unit tests
+        ├── components/             # React UI views (Dashboard, POS, Inventory, Menu, Shifts, P&L, AI, Monitoring, Use Cases)
+        └── services/               # Authenticated REST API store & service clients
+```
+

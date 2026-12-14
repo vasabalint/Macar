@@ -1,0 +1,82 @@
+@baseUrl = http://localhost:3000/api/v1
+
+### 1. Public HTML Greeting Dashboard
+GET {{baseUrl}}/greeting
+
+### 2. Health & SQLite Readiness Check
+GET {{baseUrl}}/health
+
+### 3. Login with Credentials
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "balint@macar.az",
+  "password": "macar-admin"
+}
+
+### 4. List Menu Items (Paginated)
+GET {{baseUrl}}/menu-items?page=1&perPage=10
+Authorization: Bearer admin-token
+
+### 5. Create Menu Item with Recipe (Manager/Admin)
+POST {{baseUrl}}/menu-items
+Authorization: Bearer user-a-token
+Content-Type: application/json
+
+{
+  "name": "Lula Kebab Deluxe",
+  "category": "Main Course",
+  "sellingPrice": 18.5,
+  "description": "Chargrilled minced lamb skewer with sumac and tandoor lavash.",
+  "isAvailable": true,
+  "recipe": [
+    { "ingredientId": "ing-1", "quantity": 0.25, "unit": "kg" },
+    { "ingredientId": "ing-10", "quantity": 1, "unit": "pcs" }
+  ]
+}
+
+### 6. RBAC Forbidden Example (Staff blocked from Expenses -> 403)
+POST {{baseUrl}}/expenses
+Authorization: Bearer staff-token
+Content-Type: application/json
+
+{
+  "date": "2026-10-22",
+  "category": "Utilities",
+  "amount": 120,
+  "description": "Unauthorized expense test"
+}
+
+### 7. Atomic POS Sale & Stock Depletion
+POST {{baseUrl}}/sales
+Authorization: Bearer staff-token
+Content-Type: application/json
+
+{
+  "items": [
+    { "menuItemId": "menu-1", "quantity": 1 }
+  ]
+}
+
+### 8. AI Operational Digest (Rule-Validated)
+POST {{baseUrl}}/ai/summary
+Authorization: Bearer admin-token
+Content-Type: application/json
+
+{
+  "period": "past 7 days"
+}
+
+### 9. Monitoring Status (System, Business, AI)
+GET {{baseUrl}}/monitoring/status
+Authorization: Bearer admin-token
+
+### 10. Simulate Business Critical Stockout Alert
+POST {{baseUrl}}/monitoring/simulate
+Authorization: Bearer admin-token
+Content-Type: application/json
+
+{
+  "scenario": "critical_stockout"
+}

@@ -1,0 +1,87 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        serif: ['Newsreader', 'Georgia', 'serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        canvas: '#11100E',
+        surface: '#1A1816',
+        terracotta: {
+          50: '#FDF6F3',
+          100: '#FAE8E1',
+          200: '#F5D1C3',
+          300: '#E9A689',
+          400: '#E28662',
+          500: '#D97043',
+          600: '#C25E34',
+          700: '#9C4725',
+          800: '#7B351B',
+          900: '#54220F',
+        },
+        amber: {
+          50: '#FDFBF4',
+          100: '#F9F1DC',
+          200: '#F2DFB5',
+          300: '#EAC888',
+          400: '#E8B85D',
+          500: '#D49B45',
+          600: '#B88032',
+          700: '#8C5E20',
+          800: '#644114',
+          900: '#43290B',
+        },
+        sage: {
+          50: '#F4F7F4',
+          100: '#E3ECE3',
+          200: '#CADAC9',
+          300: '#A9C1A8',
+          400: '#8CAE8B',
+          500: '#729B79',
+          600: '#5E8264',
+          700: '#4A674F',
+          800: '#384E3C',
+          900: '#263529',
+        },
+        crimson: {
+          50: '#FDF4F3',
+          100: '#FCE4E1',
+          200: '#F7C6C0',
+          300: '#EE9A90',
+          400: '#DE7366',
+          500: '#C85444',
+          600: '#AA3E30',
+          700: '#872F24',
+          800: '#6A231A',
+          900: '#4B1711',
+        },
+        linen: {
+          50: '#FBF9F5',
+          100: '#F4EFE6',
+          200: '#E8DFC8',
+          300: '#C5BCB1',
+          400: '#9E9487',
+          500: '#7A7266',
+          600: '#5E564B',
+          700: '#423D35',
+          800: '#2A2621',
+          900: '#1A1815',
+        }
+      },
+      boxShadow: {
+        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.45)',
+        'glass-sm': '0 4px 16px 0 rgba(0, 0, 0, 0.35)',
+        'glass-lg': '0 16px 48px 0 rgba(0, 0, 0, 0.55)',
+        'glow-terracotta': '0 0 24px -4px rgba(217, 112, 67, 0.3)',
+      }
+    },
+  },
+  plugins: [],
+}

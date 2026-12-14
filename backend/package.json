@@ -1,0 +1,32 @@
+{
+  "name": "macar-backend-api",
+  "version": "2.0.0",
+  "description": "Macar Restaurant Operations & Analytics Full-Stack REST API (Express + TypeScript + SQLite)",
+  "main": "dist/index.js",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "tsc && node --test tests/*.test.cjs",
+    "eval:ai": "tsc && node dist/scripts/evaluateAi.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "keywords": [
+    "rest-api",
+    "restaurant-operations",
+    "sqlite",
+    "csci3509",
+    "ada-university"
+  ],
+  "author": "Team 11 (Balint Vasa, Basam Ismaeel, Bilal Hasanov)",
+  "license": "ISC"
+}
