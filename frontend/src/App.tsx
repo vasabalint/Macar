@@ -12,11 +12,15 @@ import { AICopilotView } from './components/AICopilotView';
 import { MonitoringView } from './components/MonitoringView';
 import { ProposalView } from './components/ProposalView';
 import { useStore, store } from './services/store';
+import { LoginView } from './components/LoginView';
 
 export function App() {
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { toast, isBackendDown } = useStore();
+  const { toast, isBackendDown, isAuthenticated, isLoading } = useStore();
+
+  if (isLoading) return <div className="min-h-screen bg-[#11100E] text-[#FBF9F5] grid place-items-center">Loading Macar…</div>;
+  if (!isAuthenticated) return <LoginView />;
 
   return (
     <div className="min-h-screen bg-[#11100E] text-[#FBF9F5] flex font-sans antialiased relative selection:bg-[#D97043]/30 selection:text-[#FBF9F5]">

@@ -15,42 +15,13 @@ export function createAuthRouter(db: DatabaseSync): Router {
     return sendSuccess(res, 200, 'Platform users retrieved successfully.', getAllUsers(db));
   });
 
-  // Login via email+password OR demo persona userId (demo persona switch)
+  // Every session requires credentials, including seeded demo accounts.
   router.post('/login', (req, res) => {
     const body = req.body as Record<string, unknown> | null;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return sendError(res, 400, 'VALIDATION_ERROR', 'Request body must be a JSON object.', [
-        { field: 'body', message: 'Provide { email, password } or { userId }.' },
+        { field: 'body', message: 'Provide { email, password }.' },
       ]);
-    }
-
-    if (typeof body.userId === 'string' && body.userId.trim()) {
-      const row = db
-        .prepare('SELECT id, name, email, role, api_token, student_id FROM users WHERE id = ?')
-        .get(body.userId.trim()) as
-        | { id: string; name: string; email: string; role: UserRole; api_token: string | null; student_id: string | null }
-        | undefined;
-
-      if (!row) {
-        return sendError(res, 401, 'UNAUTHORIZED', 'Unknown user account.');
-      }
-
-      let token = row.api_token;
-      if (!token) {
-        token = `macar-${crypto.randomBytes(12).toString('hex')}`;
-        db.prepare('UPDATE users SET api_token = ? WHERE id = ?').run(token, row.id);
-      }
-
-      return sendSuccess(res, 200, 'Authenticated successfully.', {
-        user: {
-          id: row.id,
-          name: row.name,
-          email: row.email,
-          role: row.role,
-          studentId: row.student_id,
-        },
-        token,
-      });
     }
 
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';

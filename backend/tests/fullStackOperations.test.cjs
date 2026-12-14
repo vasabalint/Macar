@@ -20,6 +20,13 @@ test('full-stack authentication, RBAC, SQLite constraints, atomic POS depletion,
     });
     assert.equal(bad.status, 401);
     assert.equal(bad.body.error.code, 'UNAUTHORIZED');
+
+    const bypass = await request('POST', '/api/v1/auth/login', {
+      headers: { Authorization: '', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: 'usr-1' }),
+    });
+    assert.equal(bypass.status, 400);
+    assert.equal(bypass.body.data, undefined);
   });
 
   await t.test('Server enforces RBAC (403 FORBIDDEN for staff on manager/admin endpoints)', async () => {

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   User,
-  UserRole,
   Ingredient,
   Supplier,
   MenuItem,
@@ -23,7 +22,7 @@ import {
   initialShifts,
   initialExpenses,
 } from './initialData';
-import { apiRequest, getAuthToken, setAuthToken } from './apiClient';
+import { apiRequest, ApiRequestError, getAuthToken, setAuthToken } from './apiClient';
 import { detectShiftOverlap } from '../business/index.ts';
 
 interface AppState {
@@ -40,6 +39,7 @@ interface AppState {
   aiStatus: AIStatus | null;
   isLoading: boolean;
   isBackendDown: boolean;
+  isAuthenticated: boolean;
   toast: ToastMessage | null;
 }
 
@@ -77,6 +77,7 @@ class Store {
       aiStatus: null,
       isLoading: true,
       isBackendDown: false,
+      isAuthenticated: false,
       toast: null,
     };
 
@@ -125,22 +126,23 @@ class Store {
 
     try {
       if (!getAuthToken()) {
-        const login = await apiRequest<{ user: User; token: string }>('/api/v1/auth/login', {
-          method: 'POST',
-          body: JSON.stringify({ userId: 'usr-1' }),
-        });
-        setAuthToken(login.token);
+        this.state = { ...this.state, isLoading: false, isAuthenticated: false };
+        this.notify();
+        return;
       }
       await this.refreshAll();
     } catch (err) {
+      const unauthorized = err instanceof ApiRequestError && err.status === 401;
+      if (unauthorized) setAuthToken('');
       this.state = {
         ...this.state,
         isLoading: false,
-        isBackendDown: true,
+        isBackendDown: !unauthorized,
+        isAuthenticated: false,
       };
       this.notify();
       const msg = err instanceof Error ? err.message : 'Backend connection error';
-      this.showToast(`Backend offline (${msg}). Start server on port 3000.`, 'error');
+      this.showToast(unauthorized ? 'Your session expired. Please sign in again.' : `Backend offline (${msg}). Start server on port 3000.`, 'error');
     }
   }
 
@@ -161,6 +163,7 @@ class Store {
       aiStatus: data.aiStatus,
       isLoading: false,
       isBackendDown: false,
+      isAuthenticated: true,
     };
     this.notify();
   }
@@ -173,14 +176,10 @@ class Store {
   }
 
   // --- FR-01: Authentication & Roles ---
-  async setCurrentUser(user: User): Promise<void> {
-    const login = await apiRequest<{ user: User; token: string }>('/api/v1/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ userId: user.id }),
-    });
-    setAuthToken(login.token);
-    await this.refreshAll();
-    this.showToast(`Switched session to ${login.user.name} (${login.user.role.toUpperCase()})`, 'info');
+  logout(): void {
+    setAuthToken('');
+    this.state = { ...this.state, isAuthenticated: false, isBackendDown: false, toast: null };
+    this.notify();
   }
 
   async loginWithCredentials(email: string, password: string): Promise<User> {
@@ -192,13 +191,6 @@ class Store {
     await this.refreshAll();
     this.showToast(`Signed in as ${login.user.name} (${login.user.role.toUpperCase()})`, 'success');
     return login.user;
-  }
-
-  async setUserRole(role: UserRole): Promise<void> {
-    const matched = this.state.users.find((u) => u.role === role);
-    if (matched) {
-      await this.setCurrentUser(matched);
-    }
   }
 
   // --- FR-02 & FR-07: Ingredients ---

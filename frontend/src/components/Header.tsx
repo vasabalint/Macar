@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Bell, AlertTriangle, Menu, ChevronDown, CheckCircle2,
-  X, KeyRound
+  X, KeyRound, LogOut
 } from 'lucide-react';
 import { useStore, store } from '../services/store';
 
@@ -200,6 +200,10 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setTab, onToggleSide
               <KeyRound className="w-4 h-4 text-[#D49B45]" strokeWidth={1.75} />
             </button>
 
+            <button onClick={() => store.logout()} title="Sign out" className="p-2 rounded-xl text-[#C5BCB1] hover:text-white border border-white/[0.08]">
+              <LogOut className="w-4 h-4" />
+            </button>
+
             {/* User Persona Switcher (Server-Authenticated FR-01) */}
             <div className="flex items-center gap-2.5 pl-2.5 sm:pl-3 border-l border-white/[0.08]">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#D97043]/30 to-[#D49B45]/20 border border-[#D97043]/40 text-[#FBF9F5] font-serif font-medium text-xs flex items-center justify-center shadow-xs">
@@ -220,10 +224,15 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setTab, onToggleSide
                   value={currentUser.id}
                   onChange={e => {
                     const u = users.find(user => user.id === e.target.value);
-                    if (u) void store.setCurrentUser(u);
+                    if (u) {
+                      setLoginEmail(u.email);
+                      setLoginPassword('');
+                      setLoginError(null);
+                      setShowLoginModal(true);
+                    }
                   }}
                   className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
-                  title="Switch active authenticated user to test server-enforced RBAC (FR-01)"
+                  title="Choose an account, then enter its password to switch users"
                 >
                   {users.map(u => (
                     <option key={u.id} value={u.id} className="bg-[#1C1A18] text-[#FBF9F5]">
