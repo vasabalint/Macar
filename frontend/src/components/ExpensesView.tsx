@@ -66,7 +66,7 @@ export const ExpensesView: React.FC = () => {
 
       <div className="glass-card p-6 rounded-2xl space-y-4">
         <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-[#8C847A]">
-          Executive Profit &amp; Loss Statement (October 2026):
+          Executive Profit &amp; Loss Statement (All Recorded Data):
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center font-mono">

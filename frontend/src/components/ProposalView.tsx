@@ -80,7 +80,7 @@ const USE_CASES: UseCaseSpec[] = [
     demoTab: 'AI Operational Copilot',
     mainSteps: [
       'Manager selects a period and clicks "Generate Digest" or "Formulate Recommendations".',
-      'Backend queries live SQLite metrics and invokes Gemini 2.5 Flash using the server-only GEMINI_API_KEY.',
+      'Backend queries live SQLite metrics and invokes Gemini (configured server model) using the server-only GEMINI_API_KEY.',
       'Backend validates output against strict format, length, enum, and AZN-quantification rules.',
       'UI renders the verified digest with engine source, validation status, and latency.'
     ],
@@ -292,7 +292,7 @@ export const ProposalView: React.FC = () => {
                   </tr>
                   <tr>
                     <td className="p-4 font-serif font-medium text-[#FBF9F5]">AI Service</td>
-                    <td className="p-4 font-mono text-[#D97043] font-semibold">Server-Side Gemini 2.5 Flash + Rule Fallback</td>
+                    <td className="p-4 font-mono text-[#D97043] font-semibold">Server-Side Gemini (configured server model) + Rule Fallback</td>
                     <td className="p-4">API key stays strictly on backend; outputs pass rule checks or fall back deterministically.</td>
                   </tr>
                   <tr>

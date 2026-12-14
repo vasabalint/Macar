@@ -243,7 +243,17 @@ export const PosSalesView: React.FC<{ setTab: (t: string) => void }> = ({ setTab
                           >
                             <Minus className="w-3 h-3" />
                           </button>
-                          <span className="px-2 font-mono font-bold text-[#FBF9F5] text-xs">{quantity}</span>
+                          <input
+                            aria-label={`Quantity for ${dish?.name}`}
+                            type="number" min="1" step="1" value={quantity}
+                            onChange={event => {
+                              const value = Number(event.target.value);
+                              if (dish && Number.isSafeInteger(value) && value > 0) {
+                                setCart(previous => previous.map(item => item.menuItemId === dish.id ? { ...item, quantity: value } : item));
+                              }
+                            }}
+                            className="w-14 bg-transparent text-center font-mono font-bold text-[#FBF9F5] text-xs"
+                          />
                           <button
                             onClick={() => dish && updateQuantity(dish.id, 1)}
                             className="p-1 text-[#8C847A] hover:text-[#FBF9F5]"

@@ -74,7 +74,7 @@ export const DashboardView: React.FC<{ setTab: (t: string) => void }> = ({ setTa
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
           <div className="flex items-center gap-2 glass-card px-3.5 py-2 rounded-xl text-xs font-mono text-[#C5BCB1]">
             <Calendar className="w-3.5 h-3.5 text-[#D97043]" strokeWidth={1.75} />
-            <span>Fiscal Period: Oct 2026</span>
+            <span>All recorded sales &amp; expenses</span>
           </div>
 
           <button
