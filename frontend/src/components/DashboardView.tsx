@@ -13,7 +13,9 @@ const fmt = (n: number) =>
 type DetailTab = 'menu' | 'overhead';
 
 export const DashboardView: React.FC<{ setTab: (t: string) => void }> = ({ setTab }) => {
-  const { sales, ingredients, menuItems, expenses } = useStore();
+  const { sales, ingredients, menuItems, expenses, currentUser } = useStore();
+  // Staff cannot read expenses, so overhead figures would show a misleading zero.
+  const showOverhead = currentUser.role !== 'staff';
   const [detailTab, setDetailTab] = useState<DetailTab>('menu');
   const theme = useTheme();
   const colors = chartColors(theme);
@@ -114,7 +116,7 @@ export const DashboardView: React.FC<{ setTab: (t: string) => void }> = ({ setTa
       )}
 
       {/* 2. Four headline numbers */}
-      <section aria-label="Key figures" className="glass-card grid grid-cols-2 lg:grid-cols-4 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(even)]:border-l lg:divide-x divide-line [&>*]:border-line">
+      <section aria-label="Key figures" className={`glass-card grid grid-cols-2 ${showOverhead ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(even)]:border-l lg:divide-x divide-line [&>*]:border-line`}>
         <div className="p-5">
           <div className="text-sm text-ink-3">Revenue</div>
           <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
@@ -139,13 +141,15 @@ export const DashboardView: React.FC<{ setTab: (t: string) => void }> = ({ setTa
           </div>
           <div className="mt-1 text-sm text-ink-3">{grossMarginPercent.toFixed(1)}% of revenue</div>
         </div>
-        <div className="p-5">
-          <div className="text-sm text-ink-3">Overhead</div>
-          <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
-            {fmt(totalExpenses)} <span className="text-sm font-normal text-ink-3">AZN</span>
+        {showOverhead && (
+          <div className="p-5">
+            <div className="text-sm text-ink-3">Overhead</div>
+            <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
+              {fmt(totalExpenses)} <span className="text-sm font-normal text-ink-3">AZN</span>
+            </div>
+            <div className="mt-1 text-sm text-ink-3">{expenses.length} {expenses.length === 1 ? 'bill' : 'bills'}</div>
           </div>
-          <div className="mt-1 text-sm text-ink-3">{expenses.length} {expenses.length === 1 ? 'bill' : 'bills'}</div>
-        </div>
+        )}
       </section>
 
       {/* 3. One trend chart */}
@@ -201,7 +205,7 @@ export const DashboardView: React.FC<{ setTab: (t: string) => void }> = ({ setTa
         <div className="flex items-end justify-between gap-4 px-5 pt-4 border-b border-line">
           <div role="tablist" className="flex items-center gap-6">
             {tabBtn('menu', 'Menu margins')}
-            {tabBtn('overhead', 'Overhead')}
+            {showOverhead && tabBtn('overhead', 'Overhead')}
           </div>
           <button
             onClick={() => setTab(detailTab === 'menu' ? 'menu' : 'expenses')}
