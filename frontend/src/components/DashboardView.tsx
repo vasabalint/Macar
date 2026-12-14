@@ -1,447 +1,296 @@
 import React, { useState } from 'react';
-import {
-  TrendingUp, AlertTriangle, ArrowUpRight,
-  Layers, PieChart as PieIcon,
-  Calendar, SlidersHorizontal, Utensils,
-  Percent, Sparkles, ChevronRight, DollarSign, Wallet
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip,
-  ResponsiveContainer, CartesianGrid, Legend, Cell, PieChart, Pie
+  ResponsiveContainer, CartesianGrid
 } from 'recharts';
 import { useStore } from '../services/store';
+import { useTheme, chartColors } from '../services/theme';
+
+const fmt = (n: number) =>
+  n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+type DetailTab = 'menu' | 'overhead';
 
 export const DashboardView: React.FC<{ setTab: (t: string) => void }> = ({ setTab }) => {
   const { sales, ingredients, menuItems, expenses } = useStore();
-  const [activeFilterTab, setActiveFilterTab] = useState<'overview' | 'profitability'>('overview');
+  const [detailTab, setDetailTab] = useState<DetailTab>('menu');
+  const theme = useTheme();
+  const colors = chartColors(theme);
 
-  // Aggregate Metrics
+  // Headline figures
   const totalRevenue = sales.reduce((acc, s) => acc + s.totalRevenue, 0);
   const totalFoodCost = sales.reduce((acc, s) => acc + s.totalFoodCost, 0);
   const grossProfit = totalRevenue - totalFoodCost;
   const grossMarginPercent = totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0;
   const foodCostPercent = totalRevenue > 0 ? (totalFoodCost / totalRevenue) * 100 : 0;
-
   const totalExpenses = expenses.reduce((acc, e) => acc + e.amount, 0);
-  const netOperatingProfit = grossProfit - totalExpenses;
-  const netOperatingMarginPercent = totalRevenue > 0 ? (netOperatingProfit / totalRevenue) * 100 : 0;
-
   const lowStockItems = ingredients.filter(i => i.quantity <= i.reorderThreshold && i.active);
 
-  // Daily Trends for Chart
-  const salesMap: Record<string, { date: string; revenue: number; foodCost: number; profit: number }> = {};
+  // Food cost status against the 28-32% target and the 35% alert level
+  const foodCostStatus =
+    sales.length === 0
+      ? { text: 'No sales yet', cls: 'text-ink-3' }
+      : foodCostPercent <= 32
+      ? { text: 'Within target', cls: 'text-success-text' }
+      : foodCostPercent <= 35
+      ? { text: 'Near the limit', cls: 'text-warn-text' }
+      : { text: 'Above the 35% alert level', cls: 'text-danger-text' };
+
+  // Daily series
+  const byDay: Record<string, { date: string; revenue: number; foodCost: number }> = {};
   sales.forEach(s => {
     const d = s.timestamp.slice(0, 10);
-    if (!salesMap[d]) {
-      salesMap[d] = { date: d.slice(5), revenue: 0, foodCost: 0, profit: 0 };
-    }
-    salesMap[d].revenue += s.totalRevenue;
-    salesMap[d].foodCost += s.totalFoodCost;
-    salesMap[d].profit += s.grossProfit;
+    if (!byDay[d]) byDay[d] = { date: d.slice(5), revenue: 0, foodCost: 0 };
+    byDay[d].revenue += s.totalRevenue;
+    byDay[d].foodCost += s.totalFoodCost;
   });
-  const trendData = Object.values(salesMap);
+  const trendData = Object.values(byDay);
 
-  // Expense categories for PieChart
-  const expCatMap: Record<string, number> = {};
-  expenses.forEach(e => {
-    expCatMap[e.category] = (expCatMap[e.category] || 0) + e.amount;
-  });
-  const expensePieData = Object.entries(expCatMap).map(([name, value]) => ({ name, value }));
+  // Overhead by category
+  const byCategory: Record<string, number> = {};
+  expenses.forEach(e => { byCategory[e.category] = (byCategory[e.category] || 0) + e.amount; });
+  const overheadRows = Object.entries(byCategory)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
 
-  // Warm Gastronomy Palette (Terracotta, Cognac Amber, Sage, Warm Gold, Muted Stone)
-  const PIE_COLORS = ['#D97043', '#D49B45', '#729B79', '#E8B85D', '#8C847A', '#C85444'];
+  const dishRows = [...menuItems].sort((a, b) => (b.foodCostPercent || 0) - (a.foodCostPercent || 0));
+
+  const tabBtn = (id: DetailTab, label: string) => (
+    <button
+      role="tab"
+      aria-selected={detailTab === id}
+      onClick={() => setDetailTab(id)}
+      className={`relative pb-3 text-sm transition-colors ${
+        detailTab === id ? 'text-ink font-medium' : 'text-ink-3 hover:text-ink-2'
+      }`}
+    >
+      {label}
+      {detailTab === id && <span className="absolute left-0 right-0 -bottom-px h-0.5 bg-accent" />}
+    </button>
+  );
 
   return (
-    <div className="space-y-8">
-      
-      {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.06]">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-mono text-[#D97043] tracking-widest uppercase mb-1">
-            <span>Executive Terminal</span>
-            <span>•</span>
-            <span>Baku Bistro Operations</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-normal text-[#FBF9F5] tracking-tight">
-            Financial & Operational Overview
-          </h1>
-          <p className="text-sm text-[#C5BCB1] font-normal mt-1 max-w-2xl">
-            Real-time synchronization of POS receipts, atomic recipe depletions, gross margins, and monthly operating overhead.
-          </p>
-        </div>
-
-        {/* Date Filter & Status */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <div className="flex items-center gap-2 glass-card px-3.5 py-2 rounded-xl text-xs font-mono text-[#C5BCB1]">
-            <Calendar className="w-3.5 h-3.5 text-[#D97043]" strokeWidth={1.75} />
-            <span>All recorded sales &amp; expenses</span>
-          </div>
-
-          <button
-            onClick={() => setTab('monitoring')}
-            className="flex items-center gap-1.5 glass-card-interactive px-3.5 py-2 rounded-xl text-xs font-mono text-[#C5BCB1] hover:text-[#FBF9F5]"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#D49B45]" strokeWidth={1.75} />
-            <span>DevOps Status</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Sub-Tabs: Overview vs Recipe Profitability */}
-      <div className="flex items-center gap-6 border-b border-white/[0.06] text-xs font-mono uppercase tracking-wider">
+    <div className="space-y-6">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="text-sm text-ink-3">Baku Bistro · all recorded sales and expenses</p>
         <button
-          onClick={() => setActiveFilterTab('overview')}
-          className={`pb-3 transition-colors relative flex items-center gap-2 ${
-            activeFilterTab === 'overview'
-              ? 'text-[#D97043] font-bold'
-              : 'text-[#8C847A] hover:text-[#C5BCB1]'
-          }`}
+          onClick={() => setTab('monitoring')}
+          className="text-sm text-ink-3 hover:text-ink transition-colors"
         >
-          <span>Macro Economics</span>
-          {activeFilterTab === 'overview' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#D97043] shadow-[0_0_8px_#D97043]" />
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveFilterTab('profitability')}
-          className={`pb-3 transition-colors relative flex items-center gap-2 ${
-            activeFilterTab === 'profitability'
-              ? 'text-[#D97043] font-bold'
-              : 'text-[#8C847A] hover:text-[#C5BCB1]'
-          }`}
-        >
-          <span>Recipe Profitability Matrix</span>
-          {activeFilterTab === 'profitability' && (
-            <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#D97043] shadow-[0_0_8px_#D97043]" />
-          )}
+          System status
         </button>
       </div>
 
-      {/* Low-Stock Warning Alert Banner (FR-07) */}
+      {/* 1. What needs attention (only when something does) */}
       {lowStockItems.length > 0 && (
-        <div className="glass-card p-5 rounded-2xl border-l-4 border-l-[#C85444] border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-glass">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#C85444]/20 text-[#E0796B] border border-[#C85444]/40 flex items-center justify-center flex-shrink-0 shadow-[0_0_15px_rgba(200,84,68,0.2)]">
-              <AlertTriangle className="w-5 h-5" strokeWidth={1.75} />
-            </div>
+        <section aria-labelledby="attention-h" className="glass-card">
+          <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-line">
             <div>
-              <div className="flex items-center gap-2">
-                <h4 className="text-sm font-semibold text-[#FBF9F5]">
-                  Critical Ingredient Shortage Warning
-                </h4>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#C85444]/20 text-[#E0796B] border border-[#C85444]/40">
-                  {lowStockItems.length} items below minimum safety threshold
-                </span>
-              </div>
-              <p className="text-xs text-[#C5BCB1] mt-1 font-mono">
-                {lowStockItems.map(i => `${i.name} (${i.quantity} ${i.unit})`).join(' • ')}
+              <h3 id="attention-h" className="text-sm font-semibold text-ink">Needs attention</h3>
+              <p className="text-sm text-ink-3 mt-0.5">
+                {lowStockItems.length} {lowStockItems.length === 1 ? 'ingredient is' : 'ingredients are'} below the reorder level.
               </p>
             </div>
+            <button
+              onClick={() => setTab('inventory')}
+              className="px-3.5 py-2 bg-accent hover:bg-accent-strong text-white text-sm font-medium transition-colors whitespace-nowrap"
+            >
+              Review stock
+            </button>
           </div>
-
-          <button
-            onClick={() => setTab('inventory')}
-            className="px-4 py-2 bg-gradient-to-r from-[#C85444] to-[#B84232] hover:from-[#B84232] hover:to-[#9C3224] text-white text-xs font-semibold rounded-xl shadow-glass transition whitespace-nowrap self-start sm:self-auto"
-          >
-            Review Vendors & Reorder
-          </button>
-        </div>
+          <ul className="divide-y divide-line">
+            {lowStockItems.map(i => (
+              <li key={i.id} className="flex items-center justify-between gap-4 px-5 py-2.5 text-sm">
+                <span className="text-ink">{i.name}</span>
+                <span className="tabular-nums text-ink-3">
+                  <span className="text-danger-text font-medium">{i.quantity} {i.unit}</span>
+                  {' '}left, reorder at {i.reorderThreshold} {i.unit}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {/* Top 4 Primary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        {/* KPI 1: Gross Sales Revenue */}
-        <div className="glass-card p-5 rounded-2xl flex flex-col justify-between group hover:border-[#D97043]/30 transition-all">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#8C847A]">Gross Sales Revenue</span>
-              <div className="w-8 h-8 rounded-xl bg-[#D97043]/15 text-[#D97043] border border-[#D97043]/30 flex items-center justify-center">
-                <Utensils className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-mono font-bold text-[#FBF9F5] tracking-tight">
-                {totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-              <span className="text-xs font-mono text-[#D97043]">AZN</span>
-            </div>
+      {/* 2. Four headline numbers */}
+      <section aria-label="Key figures" className="glass-card grid grid-cols-2 lg:grid-cols-4 max-lg:[&>*:nth-child(n+3)]:border-t max-lg:[&>*:nth-child(even)]:border-l lg:divide-x divide-line [&>*]:border-line">
+        <div className="p-5">
+          <div className="text-sm text-ink-3">Revenue</div>
+          <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
+            {fmt(totalRevenue)} <span className="text-sm font-normal text-ink-3">AZN</span>
           </div>
-          <div className="mt-4 pt-3 border-t border-white/[0.05] flex items-center justify-between text-xs font-mono">
-            <span className="inline-flex items-center gap-1 text-[#729B79]">
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>{sales.length} transactions</span>
-            </span>
-            <span className="text-[#8C847A]">Real-time POS</span>
+          <div className="mt-1 text-sm text-ink-3">{sales.length} {sales.length === 1 ? 'sale' : 'sales'}</div>
+        </div>
+        <div className="p-5">
+          <div className="text-sm text-ink-3">Food cost</div>
+          <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
+            {foodCostPercent.toFixed(1)}<span className="text-lg font-medium text-ink-3">%</span>
+          </div>
+          <div className="mt-1 text-sm">
+            <span className={`font-medium ${foodCostStatus.cls}`}>{foodCostStatus.text}</span>
+            <span className="text-ink-3"> · target 28 to 32%</span>
+          </div>
+        </div>
+        <div className="p-5">
+          <div className="text-sm text-ink-3">Gross profit</div>
+          <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
+            {fmt(grossProfit)} <span className="text-sm font-normal text-ink-3">AZN</span>
+          </div>
+          <div className="mt-1 text-sm text-ink-3">{grossMarginPercent.toFixed(1)}% of revenue</div>
+        </div>
+        <div className="p-5">
+          <div className="text-sm text-ink-3">Overhead</div>
+          <div className="mt-1.5 text-[26px] leading-8 font-semibold text-ink tabular-nums tracking-tight">
+            {fmt(totalExpenses)} <span className="text-sm font-normal text-ink-3">AZN</span>
+          </div>
+          <div className="mt-1 text-sm text-ink-3">{expenses.length} {expenses.length === 1 ? 'bill' : 'bills'}</div>
+        </div>
+      </section>
+
+      {/* 3. One trend chart */}
+      <section aria-labelledby="trend-h" className="glass-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 id="trend-h" className="text-sm font-semibold text-ink">Revenue and food cost by day</h3>
+          <div className="flex items-center gap-4 text-sm text-ink-3">
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-accent" />Revenue</span>
+            <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: colors.muted }} />Food cost</span>
           </div>
         </div>
 
-        {/* KPI 2: Food Cost Ratio */}
-        <div className="glass-card p-5 rounded-2xl flex flex-col justify-between group hover:border-[#D49B45]/30 transition-all">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#8C847A]">Food Cost Ratio</span>
-              <div className="w-8 h-8 rounded-xl bg-[#D49B45]/15 text-[#D49B45] border border-[#D49B45]/30 flex items-center justify-center">
-                <Percent className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-2xl sm:text-3xl font-mono font-bold text-[#FBF9F5] tracking-tight">
-                {foodCostPercent.toFixed(1)}%
-              </span>
-              <span className="text-xs font-mono text-[#8C847A]">
-                ({totalFoodCost.toFixed(0)} ₼ raw cost)
-              </span>
-            </div>
-          </div>
-          <div className="mt-4 pt-3 border-t border-white/[0.05] flex items-center justify-between text-xs font-mono">
-            <span className={`px-2 py-0.5 rounded text-[11px] ${foodCostPercent <= 35 ? 'text-[#729B79] bg-[#729B79]/10' : 'text-[#C85444] bg-[#C85444]/10'}`}>
-              Target: 28% – 32%
-            </span>
-            <span className="text-[#8C847A]">Recipe basis</span>
-          </div>
-        </div>
-
-        {/* KPI 3: Gross Margin AZN */}
-        <div className="glass-card p-5 rounded-2xl flex flex-col justify-between group hover:border-[#729B79]/30 transition-all">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#8C847A]">Gross Kitchen Profit</span>
-              <div className="w-8 h-8 rounded-xl bg-[#729B79]/15 text-[#729B79] border border-[#729B79]/30 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-mono font-bold text-[#729B79] tracking-tight">
-                {grossProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-              <span className="text-xs font-mono text-[#729B79]">AZN</span>
-            </div>
-          </div>
-          <div className="mt-4 pt-3 border-t border-white/[0.05] flex items-center justify-between text-xs font-mono">
-            <span className="text-[#A9C1A8]">
-              {grossMarginPercent.toFixed(1)}% contribution
-            </span>
-            <span className="text-[#8C847A]">Sales - Food Cost</span>
-          </div>
-        </div>
-
-        {/* KPI 4: Operating Overhead & Net Operating Income */}
-        <div className="glass-card p-5 rounded-2xl flex flex-col justify-between group hover:border-white/[0.15] transition-all">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#8C847A]">Operating Overhead</span>
-              <div className="w-8 h-8 rounded-xl bg-white/[0.06] text-[#C5BCB1] border border-white/[0.1] flex items-center justify-center">
-                <Layers className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-mono font-bold text-[#FBF9F5] tracking-tight">
-                {totalExpenses.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-              <span className="text-xs font-mono text-[#8C847A]">AZN</span>
-            </div>
-          </div>
-          <div className="mt-4 pt-3 border-t border-white/[0.05] flex items-center justify-between text-xs font-mono">
-            <span className="text-[#8C847A]">
-              {expenses.length} operating bills
-            </span>
-            <span className="text-[#C5BCB1] font-semibold">Rent, Payroll, Utilities</span>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Middle Grid: Main Revenue vs Food Cost Chart & Expense Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Total Revenue vs Food Cost (Clean Editorial Rechart) */}
-        <div className="lg:col-span-8 glass-card p-6 rounded-2xl space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.06] gap-2">
+        {trendData.length === 0 ? (
+          <div className="h-56 grid place-items-center text-center">
             <div>
-              <h3 className="text-base font-serif font-medium text-[#FBF9F5]">
-                Daily Sales Revenue vs Raw Food Cost
-              </h3>
-              <p className="text-xs text-[#8C847A] mt-0.5">
-                Visualizing daily revenue alongside ingredient costs to track margin stability
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-xs font-mono">
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-[#D97043] shadow-[0_0_8px_#D97043]" />
-                <span className="text-[#C5BCB1]">Sales Revenue</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-[#D49B45]/60" />
-                <span className="text-[#C5BCB1]">Food Cost</span>
-              </div>
+              <p className="text-sm text-ink-2">No sales recorded yet.</p>
+              <button onClick={() => setTab('pos')} className="mt-2 text-sm text-accent-text hover:underline font-medium">
+                Record a sale in the POS terminal
+              </button>
             </div>
           </div>
-
-          <div className="h-72 w-full pt-2">
+        ) : (
+          <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={trendData} barGap={8} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="date" stroke="#5E564B" tick={{ fill: '#8C847A', fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} />
-                <YAxis stroke="#5E564B" tick={{ fill: '#8C847A', fontSize: 11, fontFamily: 'JetBrains Mono' }} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} unit=" ₼" />
+              <BarChart data={trendData} barGap={4} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke={colors.grid} vertical={false} />
+                <XAxis dataKey="date" tickLine={false} axisLine={{ stroke: colors.grid }} tick={{ fill: colors.axis, fontSize: 12 }} />
+                <YAxis tickLine={false} axisLine={false} width={48} tick={{ fill: colors.axis, fontSize: 12 }} />
                 <Tooltip
+                  cursor={{ fill: colors.grid, opacity: 0.5 }}
                   contentStyle={{
-                    backgroundColor: 'rgba(26, 24, 22, 0.95)',
-                    borderColor: 'rgba(255, 255, 255, 0.12)',
-                    borderRadius: '14px',
-                    boxShadow: '0 12px 36px rgba(0,0,0,0.6)',
-                    color: '#FBF9F5',
-                    fontFamily: 'JetBrains Mono',
-                    fontSize: '12px'
+                    backgroundColor: colors.tipBg,
+                    border: `1px solid ${colors.tipBorder}`,
+                    borderRadius: 8,
+                    color: colors.tipText,
+                    fontSize: 13,
+                    boxShadow: 'none'
                   }}
-                  itemStyle={{ color: '#FBF9F5' }}
-                  labelStyle={{ color: '#D97043', fontWeight: 600, marginBottom: '4px' }}
-                  formatter={(val: number) => [`${val.toFixed(2)} AZN`]}
+                  itemStyle={{ color: colors.tipText }}
+                  labelStyle={{ color: colors.axis, marginBottom: 4 }}
+                  formatter={(val: number, name: string) => [`${val.toFixed(2)} AZN`, name]}
                 />
-                <Bar dataKey="revenue" name="Sales Revenue" fill="#D97043" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="foodCost" name="Food Cost" fill="#D49B45" fillOpacity={0.65} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="revenue" name="Revenue" fill={colors.accent} radius={[3, 3, 0, 0]} maxBarSize={36} />
+                <Bar dataKey="foodCost" name="Food cost" fill={colors.muted} radius={[3, 3, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        )}
+      </section>
 
-        {/* Operating Expense Distribution Donut Chart */}
-        <div className="lg:col-span-4 glass-card p-6 rounded-2xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-              <h3 className="text-base font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
-                <PieIcon className="w-4 h-4 text-[#D97043]" strokeWidth={1.75} />
-                <span>Overhead Breakdown</span>
-              </h3>
-              <span className="text-xs font-mono text-[#D97043] font-bold">
-                {totalExpenses.toFixed(0)} ₼ Total
-              </span>
-            </div>
-            <p className="text-xs text-[#8C847A] mt-1.5">
-              Monthly operational expenses across kitchen, lease, and staff
-            </p>
-
-            <div className="h-44 w-full mt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={expensePieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={72}
-                    paddingAngle={4}
-                    dataKey="value"
-                  >
-                    {expensePieData.map((_, index) => (
-                      <Cell
-                        key={`cell-${index}`}
-                        fill={PIE_COLORS[index % PIE_COLORS.length]}
-                        stroke="#161412"
-                        strokeWidth={2}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'rgba(26, 24, 22, 0.95)',
-                      borderColor: 'rgba(255, 255, 255, 0.12)',
-                      borderRadius: '12px',
-                      color: '#FBF9F5',
-                      fontFamily: 'JetBrains Mono',
-                      fontSize: '12px'
-                    }}
-                    formatter={(val: number) => [`${val.toFixed(2)} AZN`, 'Amount']}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Clean Numerical Legend with Dotted Leader Lines */}
-          <div className="space-y-2 mt-3 pt-3 border-t border-white/[0.06] text-xs">
-            {expensePieData.map((item, idx) => (
-              <div
-                key={item.name}
-                className="flex justify-between items-center px-1.5 py-0.5 rounded-lg text-[#C5BCB1] hover:bg-white/[0.03] transition"
-              >
-                <span className="flex items-center gap-2">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                    style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }}
-                  />
-                  <span className="truncate max-w-[120px]">{item.name}</span>
-                </span>
-                <span className="flex-1 mx-2 border-b border-dotted border-white/[0.1]" />
-                <span className="font-mono font-medium text-[#FBF9F5]">
-                  {item.value.toFixed(2)} AZN
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      </div>
-
-      {/* Bottom Section: Featured Dishes with Recipe Economics */}
-      <div className="glass-card p-6 rounded-2xl space-y-5">
-        <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-          <div>
-            <h3 className="text-base font-serif font-medium text-[#FBF9F5]">
-              Featured Dishes & Recipe Margins
-            </h3>
-            <p className="text-xs text-[#8C847A] mt-0.5">
-              Portion food cost, retail selling price, and gross margin contribution per serving
-            </p>
+      {/* 4. Details, one tab at a time */}
+      <section aria-label="Details" className="glass-card">
+        <div className="flex items-end justify-between gap-4 px-5 pt-4 border-b border-line">
+          <div role="tablist" className="flex items-center gap-6">
+            {tabBtn('menu', 'Menu margins')}
+            {tabBtn('overhead', 'Overhead')}
           </div>
           <button
-            onClick={() => setTab('menu')}
-            className="text-xs font-mono text-[#D97043] hover:text-[#E28662] font-semibold flex items-center gap-1 transition"
+            onClick={() => setTab(detailTab === 'menu' ? 'menu' : 'expenses')}
+            className="pb-3 text-sm text-ink-3 hover:text-ink inline-flex items-center gap-0.5 transition-colors"
           >
-            <span>Full Recipe Catalog</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            {detailTab === 'menu' ? 'Open recipes' : 'Open P&L'}
+            <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {menuItems.map(dish => (
-            <div
-              key={dish.id}
-              className="glass-card-interactive p-4 rounded-xl flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-white/[0.05] text-[#D97043] border border-white/[0.08]">
-                    {dish.category}
-                  </span>
-                  <span className="font-mono font-bold text-sm text-[#FBF9F5]">
-                    {dish.sellingPrice.toFixed(2)} AZN
-                  </span>
-                </div>
-                <h4 className="font-serif font-medium text-sm text-[#FBF9F5] line-clamp-1">{dish.name}</h4>
-                <p className="text-xs text-[#8C847A] mt-1.5 line-clamp-2 leading-relaxed">
-                  {dish.description}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono">
-                <span className="text-[#8C847A]">
-                  Cost: <b className="text-[#FBF9F5]">{dish.estimatedFoodCost?.toFixed(2)} ₼</b>
-                </span>
-                <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                  (dish.foodCostPercent || 0) <= 35
-                    ? 'text-[#729B79] bg-[#729B79]/15 border border-[#729B79]/30'
-                    : 'text-[#C85444] bg-[#C85444]/15 border border-[#C85444]/30'
-                }`}>
-                  +{dish.grossMarginPercent}% Margin
-                </span>
-              </div>
+        {detailTab === 'menu' ? (
+          dishRows.length === 0 ? (
+            <p className="p-6 text-sm text-ink-3">No dishes yet. Add one in Menu and recipes.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-[560px]">
+                <thead>
+                  <tr>
+                    <th className="px-5 py-3">Dish</th>
+                    <th className="px-3 py-3 text-right">Price</th>
+                    <th className="px-3 py-3 text-right">Food cost</th>
+                    <th className="px-3 py-3 text-right">Food cost %</th>
+                    <th className="px-5 py-3 text-right">Margin</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dishRows.map(d => {
+                    const high = (d.foodCostPercent || 0) > 35;
+                    return (
+                      <tr key={d.id} className="text-sm">
+                        <td className="px-5 py-3">
+                          <div className="font-medium text-ink">{d.name}</div>
+                          <div className="text-ink-3 text-[13px]">{d.category}</div>
+                        </td>
+                        <td className="px-3 py-3 text-right text-ink-2">{d.sellingPrice.toFixed(2)}</td>
+                        <td className="px-3 py-3 text-right text-ink-2">{d.estimatedFoodCost?.toFixed(2)}</td>
+                        <td className={`px-3 py-3 text-right ${high ? 'text-danger-text font-medium' : 'text-ink-2'}`}>
+                          {d.foodCostPercent}%{high && <span className="sr-only"> (above alert level)</span>}
+                        </td>
+                        <td className="px-5 py-3 text-right text-ink">{d.grossMarginPercent}%</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="px-5 py-3 text-[13px] text-ink-3 border-t border-line">Prices and costs in AZN per serving.</p>
             </div>
-          ))}
-        </div>
-      </div>
-
+          )
+        ) : overheadRows.length === 0 ? (
+          <p className="p-6 text-sm text-ink-3">No expenses recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="min-w-[480px]">
+              <thead>
+                <tr>
+                  <th className="px-5 py-3">Category</th>
+                  <th className="px-3 py-3 text-right">Amount (AZN)</th>
+                  <th className="px-5 py-3 w-48">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {overheadRows.map(r => {
+                  const share = totalExpenses > 0 ? (r.value / totalExpenses) * 100 : 0;
+                  return (
+                    <tr key={r.name} className="text-sm">
+                      <td className="px-5 py-3 text-ink">{r.name}</td>
+                      <td className="px-3 py-3 text-right text-ink-2">{fmt(r.value)}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="h-1.5 flex-1 rounded-full bg-surface-2 overflow-hidden">
+                            <div className="h-full bg-accent rounded-full" style={{ width: `${share}%` }} />
+                          </div>
+                          <span className="w-10 text-right text-ink-3 text-[13px] tabular-nums">{share.toFixed(0)}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="flex items-center justify-between px-5 py-3 border-t border-line text-sm">
+              <span className="text-ink-3">Gross profit minus overhead</span>
+              <span className={`font-medium tabular-nums ${grossProfit - totalExpenses < 0 ? 'text-danger-text' : 'text-ink'}`}>
+                {fmt(grossProfit - totalExpenses)} AZN
+              </span>
+            </div>
+          </div>
+        )}
+      </section>
     </div>
   );
 };
