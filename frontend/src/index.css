@@ -2,79 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Semantic theme tokens (RGB channels). Components use Tailwind names: bg-surface, text-ink-3, border-line ... */
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --canvas:247 246 244;--surface:255 255 255;--surface-2:241 239 236;
+  --line:229 226 221;--line-strong:211 207 200;
+  --ink:28 24 20;--ink-2:74 68 60;--ink-3:99 92 83;--ink-4:143 136 126;
+  --accent:207 58 21;--accent-strong:181 48 15;--accent-text:181 48 15;--on-accent:255 255 255;
+  --success:21 128 61;--success-strong:21 128 61;--success-text:21 128 61;
+  --danger:190 18 60;--danger-strong:157 14 50;--danger-text:190 18 60;
+  --warn:161 98 7;--warn-strong:133 77 14;--warn-text:133 77 14;
+  --info:29 95 184;
+  --shadow-sm:0 1px 2px rgb(40 28 12 / .07);
+  --shadow-md:0 4px 16px -4px rgb(40 28 12 / .14);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --canvas:17 14 9;--surface:26 22 17;--surface-2:34 29 22;
+  --line:50 43 34;--line-strong:68 60 48;
+  --ink:244 240 236;--ink-2:203 195 184;--ink-3:156 147 134;--ink-4:110 102 91;
+  --accent:255 106 69;--accent-strong:255 128 94;--accent-text:255 133 100;--on-accent:26 13 8;
+  --success:52 168 106;--success-strong:72 190 128;--success-text:98 204 144;
+  --danger:232 62 90;--danger-strong:244 90 116;--danger-text:255 128 150;
+  --warn:225 168 60;--warn-strong:236 186 90;--warn-text:236 186 90;
+  --info:110 151 204;
+  --shadow-sm:0 1px 2px rgb(0 0 0 / .45);
+  --shadow-md:0 8px 24px -8px rgb(0 0 0 / .65);
+}
+
 @layer base {
-  body {
-    background-color: #11100E;
-    color: #FBF9F5;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
+  html{-webkit-text-size-adjust:100%}
+  body{background-color:rgb(var(--canvas));color:rgb(var(--ink));font-family:Inter,system-ui,sans-serif;font-feature-settings:"cv11","ss01"}
+  h1,h2,h3,h4{letter-spacing:-.011em}
+  :focus-visible{outline:2px solid rgb(var(--accent));outline-offset:2px}
 }
+.font-serif{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.011em}
+.font-mono{font-variant-numeric:tabular-nums}
 
-/* Glassmorphism Design Tokens */
-.glass-panel {
-  background: rgba(26, 24, 22, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.45), inset 0 1px 1px 0 rgba(255, 255, 255, 0.06);
-}
+/* Surfaces: flat, one border, no glow, no blur. Old class names kept so every view adopts the new look. */
+.glass-panel,.glass-card,.glass-card-interactive{background:rgb(var(--surface));border:1px solid rgb(var(--line));border-radius:12px;box-shadow:var(--shadow-sm)}
+.glass-card-interactive{transition:border-color .15s ease,background-color .15s ease}
+.glass-card-interactive:hover{border-color:rgb(var(--line-strong));background:rgb(var(--surface))}
+.glass-modal{background:rgb(var(--surface));border:1px solid rgb(var(--line));border-radius:16px;box-shadow:var(--shadow-md)}
+.glass-input{background:rgb(var(--surface));border:1px solid rgb(var(--line-strong));color:rgb(var(--ink));border-radius:8px;transition:border-color .15s ease,box-shadow .15s ease}
+.glass-input::placeholder{color:rgb(var(--ink-3))}
+.glass-input:focus{outline:none;border-color:rgb(var(--accent));box-shadow:0 0 0 3px rgb(var(--accent) / .18)}
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.04);
-}
+/* Tables */
+table{width:100%;border-collapse:collapse}
+thead th{font-size:12px;font-weight:500;color:rgb(var(--ink-3));border-bottom:1px solid rgb(var(--line));background:transparent;text-align:left}
+tbody tr{border-top:1px solid rgb(var(--line));transition:background-color .12s}
+tbody tr:first-child{border-top:0}
+tbody tr:hover{background:rgb(var(--surface-2) / .6)}
+tbody td{font-variant-numeric:tabular-nums}
 
-.glass-card-interactive {
-  background: rgba(255, 255, 255, 0.035);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 8px 30px -4px rgba(0, 0, 0, 0.35), inset 0 1px 1px 0 rgba(255, 255, 255, 0.04);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.glass-card-interactive:hover {
-  background: rgba(255, 255, 255, 0.065);
-  border-color: rgba(217, 112, 67, 0.35);
-  box-shadow: 0 16px 40px -4px rgba(0, 0, 0, 0.5), 0 0 24px -4px rgba(217, 112, 67, 0.18);
-  transform: translateY(-2px);
-}
+/* Primary buttons: solid accent, 8px radius, consistent everywhere */
+button[class*="bg-accent"]:not([class*="bg-accent/"]),a[class*="bg-accent"]:not([class*="bg-accent/"]){color:rgb(var(--on-accent));border-radius:8px}
 
-.glass-modal {
-  background: rgba(22, 20, 18, 0.94);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.75), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08);
-}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgb(var(--line-strong));border-radius:9999px;border:2px solid rgb(var(--canvas))}
+::-webkit-scrollbar-thumb:hover{background:rgb(var(--ink-4))}
 
-.glass-input {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #FBF9F5;
-  transition: all 0.2s ease;
-}
-.glass-input:focus {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(217, 112, 67, 0.6);
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(217, 112, 67, 0.2);
-}
-
-/* Warm Gastronomic Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #11100E;
-}
-::-webkit-scrollbar-thumb {
-  background: #3A3530;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #D97043;
-}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}

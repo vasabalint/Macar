@@ -1,20 +1,23 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D97043'><path d='M18 3v2H6V3H4v6c0 1.66 1.34 3 3 3v9h2v-9c1.66 0 3-1.34 3-3V3h-2zm-6 4H8V5h4v2zm7 3v11h2V3h-4v7h2zm0 2h-2v7h2v-7z'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23CF3A15'><path d='M18 3v2H6V3H4v6c0 1.66 1.34 3 3 3v9h2v-9c1.66 0 3-1.34 3-3V3h-2zm-6 4H8V5h4v2zm7 3v11h2V3h-4v7h2zm0 2h-2v7h2v-7z'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Macar — Restaurant Operations & Financial Analytics Platform</title>
+    <script>
+      (function(){try{var s=localStorage.getItem('macar-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();
+    </script>
+    <title>Macar: Restaurant Operations</title>
     
-    <!-- Google Fonts: Plus Jakarta Sans (Modern UI), Newsreader (Warm Gastronomic Editorial), JetBrains Mono (Data/Finance) -->
+    <!-- Fonts: Poppins (headings), Inter (UI and data) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
   </head>
-  <body class="bg-[#11100E] text-[#FBF9F5] antialiased selection:bg-[#D97043]/30 selection:text-[#FBF9F5] overflow-x-hidden min-h-screen">
+  <body class="bg-canvas text-ink antialiased selection:bg-accent/25 overflow-x-hidden min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
