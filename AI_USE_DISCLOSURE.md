@@ -14,7 +14,7 @@ CSCI 3509, Fall 2026. Bilal Hasanov (17533), Basam Abdulhakeem Ismaeel (18973), 
 
 ## How outputs were checked
 
-Every change was reviewed by a team member before it was committed. TypeScript compilation and production builds check the frontend and backend contracts. The suite contains 55 backend tests, 14 frontend domain tests and a separate 12-scenario AI evaluation. They cover authentication, role restrictions, hashed passwords and session expiry, validation, stock deductions, shift conflicts, database constraints, monitoring counts, and AI validation and fallback. We also ran the application in a browser, signed in with each role, and sent a live Telegram alert to confirm receipt.
+Every change was reviewed by a team member before it was committed. TypeScript compilation and production builds check the frontend and backend contracts. The suite contains 60 backend tests, 14 frontend domain tests and a separate 12-scenario AI evaluation. They cover authentication, role restrictions, hashed passwords, session expiry, the sign-in rate limit, validation, stock deductions, shift conflicts, database constraints, monitoring counts, and AI validation and fallback. We also ran the application in a browser, signed in with each role, and sent a live Telegram alert to confirm receipt.
 
 At runtime, Gemini output must pass format checks, recommendation type and length rules, numeric savings requirements, and key summary-figure checks. If a check fails or Gemini is unavailable, a rule-based summary is returned. These checks do not prove that every generated sentence or savings estimate is correct, so managers must review recommendations.
 

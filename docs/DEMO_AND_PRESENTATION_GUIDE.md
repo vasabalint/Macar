@@ -4,7 +4,7 @@ Target nine minutes, leaving one minute before the rubric's ten-minute cutoff. E
 
 ## Before the presentation
 
-1. Follow README setup on the final-project branch. Run npm test, npm run eval:ai, and npm run build. Current checks: 55 backend tests, 14 frontend domain tests, 12 fixture scenarios.
+1. Follow README setup on the final-project branch. Run npm test, npm run eval:ai, and npm run build. Current checks: 60 backend tests, 14 frontend domain tests, 12 fixture scenarios.
 2. Start backend on 3000 and frontend on 5173. Open the application and /api/v1/greeting.
 3. Check /api/v1/health. Sign in with email and password. Choosing a header account requires that account's password.
 4. Configure server .env with GEMINI_API_KEY and the Telegram bot token/chat ID. Run a provider request beforehand and confirm source=gemini. Test an alert yourself and confirm its message actually arrives. A configured key, an audit row, or mock_delivered alone does not prove receipt.
@@ -34,7 +34,7 @@ Target nine minutes, leaving one minute before the rubric's ten-minute cutoff. E
 - Summary rules check format and key financial figures. They do not prove every sentence is factual. Savings are suggestions.
 - Eight seconds is the slow-AI alert threshold. The provider request timeout is fifteen seconds.
 - The UI benchmark percentages describe documented fixture results. They are not live production accuracy measurements.
-- Demo accounts and passwords are seeded for the course. Passwords are stored as salted hashes and every sign-in gets a random session token that expires after 8 hours. Rate limiting and larger-scale deployment hardening are future work.
+- Demo accounts and passwords are seeded for the course. Passwords are stored as salted hashes and every sign-in gets a random session token that expires after 8 hours. Five wrong passwords for one account pause sign-in for 15 minutes (in-memory, so a server restart clears it). Larger-scale deployment hardening is future work.
 
 ## Final evidence still required
 

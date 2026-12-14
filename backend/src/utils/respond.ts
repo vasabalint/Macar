@@ -9,6 +9,7 @@ export type ErrorCode =
   | 'CONFLICT'
   | 'INSUFFICIENT_STOCK'
   | 'SHIFT_CONFLICT'
+  | 'TOO_MANY_REQUESTS'
   | 'INTERNAL_ERROR';
 
 export interface ErrorDetail {

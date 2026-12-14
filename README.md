@@ -76,7 +76,7 @@ The application opens a sign-in screen. Enter an account's email and password. C
 ## Automated Tests & AI Benchmark
 
 ```bash
-# Run 55 backend tests and 14 frontend domain tests
+# Run 60 backend tests and 14 frontend domain tests
 npm test
 
 # Run the 12-scenario AI output validation & fallback evaluation suite

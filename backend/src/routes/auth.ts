@@ -4,10 +4,16 @@ import { getAllUsers } from '../db/repository';
 import { createAuthenticateMiddleware } from '../middleware/authenticate';
 import { createSession, deleteSession } from '../services/sessions';
 import { UserRole } from '../types';
+import { createLoginLimiter, LoginLimiter } from '../utils/loginLimiter';
 import { DUMMY_HASH, verifyPassword } from '../utils/passwords';
 import { sendError, sendSuccess } from '../utils/respond';
 
-export function createAuthRouter(db: DatabaseSync): Router {
+// Five wrong passwords for one account, or twenty from one address, pause sign-in for 15 minutes.
+export function createDefaultLoginLimiter(): LoginLimiter {
+  return createLoginLimiter({ maxPerAccount: 5, maxPerAddress: 20, windowMs: 15 * 60 * 1000 });
+}
+
+export function createAuthRouter(db: DatabaseSync, limiter: LoginLimiter = createDefaultLoginLimiter()): Router {
   const router = Router();
   const authenticate = createAuthenticateMiddleware(db);
 
@@ -35,6 +41,18 @@ export function createAuthRouter(db: DatabaseSync): Router {
       ]);
     }
 
+    const address = req.ip || 'unknown';
+    const retryAfter = limiter.retryAfterSeconds(address, email);
+    if (retryAfter > 0) {
+      res.setHeader('Retry-After', String(retryAfter));
+      return sendError(
+        res,
+        429,
+        'TOO_MANY_REQUESTS',
+        `Too many failed sign-in attempts. Try again in ${Math.ceil(retryAfter / 60)} minute(s).`
+      );
+    }
+
     const row = db
       .prepare('SELECT id, name, email, password, role, student_id FROM users WHERE LOWER(email) = ?')
       .get(email) as
@@ -51,9 +69,11 @@ export function createAuthRouter(db: DatabaseSync): Router {
     // Always run one hash comparison so response time does not reveal whether the email exists.
     const passwordOk = verifyPassword(password, row ? row.password : DUMMY_HASH);
     if (!row || !passwordOk) {
+      limiter.recordFailure(address, email);
       return sendError(res, 401, 'UNAUTHORIZED', 'Invalid email or password.');
     }
 
+    limiter.recordSuccess(address, email);
     const { token, expiresAt } = createSession(db, row.id);
 
     return sendSuccess(res, 200, 'Login successful.', {
