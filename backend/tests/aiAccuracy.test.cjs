@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { selectSalesForPeriod, validateAISummaryOutput, validateAIRecommendationsOutput } = require('../dist/services/aiService.js');
+const { selectSalesForPeriod, validateAISummaryOutput, validateAIRecommendationsOutput, buildOperationalContext, buildHeuristicSummary } = require('../dist/services/aiService.js');
 
 test('reporting periods select the requested UTC dates and exclude future sales', () => {
   const now = new Date('2026-12-14T12:00:00Z');
@@ -10,6 +10,9 @@ test('reporting periods select the requested UTC dates and exclude future sales'
   assert.equal(selectSalesForPeriod(sales, 'this month', now).length, 4);
   assert.equal(selectSalesForPeriod(sales, 'current quarter', now).length, 6);
   assert.equal(selectSalesForPeriod(sales, 'all recorded sales', now).length, 8);
+  const empty = buildOperationalContext('today', [], [], [{ name: 'Unsold dish' }]);
+  assert.match(buildHeuristicSummary(empty), /No dish sales were recorded/);
+  assert.doesNotMatch(buildHeuristicSummary(empty), /top-selling dish was/);
 });
 
 test('summary validation requires the provided key financial figures', () => {

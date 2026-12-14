@@ -199,7 +199,7 @@ export function buildOperationalContext(
       dishQty.set(item.name, (dishQty.get(item.name) || 0) + item.quantity);
     }
   }
-  let topSellingDish = menuItems[0]?.name || 'Royal Shah Pilaf with Chestnuts';
+  let topSellingDish = 'No recorded sales';
   let maxQty = -1;
   for (const [name, qty] of dishQty.entries()) {
     if (qty > maxQty) {
@@ -239,7 +239,8 @@ export function buildHeuristicSummary(ctx: OperationalContext): string {
     : 'All active menu recipes operate within the <=35% food-cost benchmark.';
 
   return (
-    `During ${ctx.period}, Macar generated ${rev} AZN in gross sales with a ${margin}% gross kitchen margin and ${fc}% overall food cost ratio, led by ${ctx.topSellingDish}. ` +
+    `During ${ctx.period}, Macar generated ${rev} AZN in gross sales with a ${margin}% gross kitchen margin and ${fc}% overall food cost ratio. ` +
+    (ctx.topSellingDish === 'No recorded sales' ? 'No dish sales were recorded for this period. ' : `The top-selling dish was ${ctx.topSellingDish}. `) +
     `${stockClause} ${costClause}`
   );
 }
