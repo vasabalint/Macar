@@ -6,19 +6,18 @@ CSCI 3509, Fall 2026. Bilal Hasanov (17533), Basam Abdulhakeem Ismaeel (18973), 
 
 | Tool | Use |
 | --- | --- |
-| Antigravity | Full-stack integration, SQLite setup, React/API wiring, and integration-test assistance, as recorded in the team's original disclosure. |
-| Claude | Architecture review, domain formulas, interface consistency, and validation review, as recorded in the original disclosure. |
-| Google Gemini | Documentation and boilerplate assistance recorded by the team. The application also has an optional server-side Gemini integration for operational summaries and recommendations. Its default model is gemini-flash-lite-latest. |
+| Antigravity | Full-stack integration, SQLite setup, React and API wiring, and integration-test assistance. |
+| Claude (chat and Claude Code) | Architecture review, domain formulas, and validation review. Later work in Claude Code: the light and dark interface redesign, plain-language interface copy, the landing-page scroll animation, password hashing and expiring session tokens, Telegram bot setup, updates to the documentation, and the tests for these changes. |
 | ChatGPT / Codex | Repository inspection, rubric review, study notes, presentation preparation, migration into the original repository, and focused fixes for login, data integrity, validation, reporting, monitoring, and tests. |
+| Google Gemini | Documentation and boilerplate assistance. The application also calls Gemini from the server to write sales summaries and cost suggestions (default model gemini-flash-lite-latest). |
+| AI video generator | The burger video clips on the landing page were pre-rendered with an AI tool and are used as supplied. |
 
 ## How outputs were checked
 
-TypeScript compilation and production builds check frontend/backend contracts. Automated checks cover authentication, role restrictions, validation, historical sale preservation, stock deductions, shift conflicts, persistence, database constraints, monitoring counts, and AI validation/fallback. The verified suite contains 46 backend tests, 14 frontend domain tests, and a separate 12-scenario AI evaluation. Browser checks supplement these automated checks.
+Every change was reviewed by a team member before it was committed. TypeScript compilation and production builds check the frontend and backend contracts. The suite contains 55 backend tests, 14 frontend domain tests and a separate 12-scenario AI evaluation. They cover authentication, role restrictions, hashed passwords and session expiry, validation, stock deductions, shift conflicts, database constraints, monitoring counts, and AI validation and fallback. We also ran the application in a browser, signed in with each role, and sent a live Telegram alert to confirm receipt.
 
-Runtime AI output passes format checks, recommendation enums/length rules, numeric savings requirements, and key summary-figure checks. Failures return deterministic summaries/recommendations. These checks do not establish that every generated claim or savings estimate is correct. Managers must review recommendations.
+At runtime, Gemini output must pass format checks, recommendation type and length rules, numeric savings requirements, and key summary-figure checks. If a check fails or Gemini is unavailable, a rule-based summary is returned. These checks do not prove that every generated sentence or savings estimate is correct, so managers must review recommendations.
 
-## Limits and team responsibility
+## Limits and responsibility
 
-Fixture evaluation uses heuristics and injected provider responses. It does not establish live Gemini accuracy or Telegram notification receipt. Keys stay in server environment variables and are excluded from Git. Seeded credentials are for demonstration.
-
-Each team member must verify the tool-use descriptions and understand the submitted code. Format this disclosure as one page for submission. The team remains responsible for all submitted material.
+The AI evaluation uses fixed test scenarios and simulated provider responses, so it does not measure live Gemini accuracy. API keys and the Telegram token stay in server environment variables and are excluded from Git. Seeded demo passwords are for demonstration only. Each team member has verified these descriptions and understands the submitted code, and the team remains responsible for all submitted material.
