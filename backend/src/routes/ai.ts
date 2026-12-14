@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireRole } from '../middleware/authenticate';
-import { AIService } from '../services/aiService';
+import { AI_PERIODS, AIService } from '../services/aiService';
 import { sendError, sendSuccess } from '../utils/respond';
 
 export function createAiRouter(aiService: AIService): Router {
@@ -20,7 +20,12 @@ export function createAiRouter(aiService: AIService): Router {
           { field: 'period', message: 'period must be a string.' },
         ]);
       }
-      const period = typeof body.period === 'string' && body.period.trim() ? body.period.trim() : 'past 7 days';
+      const period = typeof body.period === 'string' && body.period.trim() ? body.period.trim() : 'all recorded sales';
+      if (!(AI_PERIODS as readonly string[]).includes(period)) {
+        return sendError(res, 400, 'VALIDATION_ERROR', 'Unsupported reporting period.', [
+          { field: 'period', message: `Choose one of: ${AI_PERIODS.join(', ')}.` },
+        ]);
+      }
       const result = await aiService.generateOperationalSummary(period);
       return sendSuccess(res, 200, 'Operational summary generated.', result);
     } catch (err) {

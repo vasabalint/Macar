@@ -9,7 +9,7 @@ import { AIRecommendation, AIStatus } from '../types';
 export const AICopilotView: React.FC = () => {
   const { aiStatus: bootStatus } = useStore();
   const [aiStatus, setAiStatus] = useState<AIStatus | null>(bootStatus);
-  const [period, setPeriod] = useState('past 7 days');
+  const [period, setPeriod] = useState('all recorded sales');
   const [summary, setSummary] = useState<AISummaryResult | null>(null);
   const [recommendations, setRecommendations] = useState<AIRecommendation[] | null>(null);
   const [recMeta, setRecMeta] = useState<{ source: string; latencyMs: number; validationPassed: boolean; fallbackReason?: string } | null>(null);
@@ -92,11 +92,11 @@ export const AICopilotView: React.FC = () => {
           <div>
             <h3 className="text-sm font-serif font-medium text-[#FBF9F5] flex items-center gap-2">
               <Gauge className="w-4 h-4 text-[#D97043]" />
-              <span>Why Hybrid Grounded AI + Rule Validation (Criterion 3 Benchmark)</span>
+              <span>Approach and documented fixture benchmark</span>
             </h3>
             <p className="text-xs text-[#C5BCB1] mt-1 leading-relaxed max-w-3xl">
               {aiStatus?.approachRationale ||
-                'Grounds Gemini 2.5 Flash prompts in exact SQLite metrics and enforces schema + content rule validation, falling back deterministically whenever the key is absent, rate-limited, or outputs fail checks.'}
+                'Uses SQLite metrics in server-side Gemini prompts, checks outputs, and provides deterministic fallback.'}
             </p>
           </div>
         </div>
@@ -121,12 +121,13 @@ export const AICopilotView: React.FC = () => {
             </div>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-            <div className="text-[10px] text-[#8C847A] uppercase">Fallback Safety</div>
+            <div className="text-[10px] text-[#8C847A] uppercase">Recovery cases</div>
             <div className="text-base font-bold text-[#D97043] mt-0.5">
-              {aiStatus?.benchmarkSummary.fallbackRecoveryRatePercent ?? 100}% Safe
+              {aiStatus?.benchmarkSummary.fallbackRecoveryRatePercent ?? 100}% (2/2)
             </div>
           </div>
         </div>
+        <p className="text-xs text-[#8C847A]">Documented test-set results, not a live accuracy score. Run npm run eval:ai to reproduce. Provider failures use injected responses; recommendations and savings estimates require manager review.</p>
       </div>
 
       {/* SECTION 1: Plain-Language Operational Summary (FR-10) */}
@@ -148,6 +149,7 @@ export const AICopilotView: React.FC = () => {
               onChange={e => setPeriod(e.target.value)}
               className="glass-input rounded-xl px-3 py-2 text-xs font-mono bg-[#1C1A18]"
             >
+              <option value="all recorded sales">All Recorded Sales</option>
               <option value="today">Today's Service</option>
               <option value="past 7 days">Past 7 Days</option>
               <option value="this month">This Month</option>

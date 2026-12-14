@@ -42,8 +42,25 @@ export interface AIRecommendationsResponse {
 
 export const AI_VALID_TYPES = ['COST_REDUCTION', 'INVENTORY_SHORTAGE', 'MENU_ENGINEERING'] as const;
 export const AI_VALID_PRIORITIES = ['HIGH', 'MEDIUM', 'LOW'] as const;
+export const AI_PERIODS = ['all recorded sales', 'today', 'past 7 days', 'this month', 'current quarter'] as const;
 
-export function validateAISummaryOutput(rawText: unknown): {
+export function selectSalesForPeriod(sales: Sale[], period: string, now = new Date()): Sale[] {
+  if (period === 'all recorded sales' || period === 'current operations') return sales;
+  const start = new Date(now);
+  start.setUTCHours(0, 0, 0, 0);
+  if (period === 'past 7 days') start.setUTCDate(start.getUTCDate() - 6);
+  else if (period === 'this month') start.setUTCDate(1);
+  else if (period === 'current quarter') {
+    start.setUTCDate(1);
+    start.setUTCMonth(Math.floor(start.getUTCMonth() / 3) * 3);
+  } else if (period !== 'today') throw new Error('Unsupported reporting period.');
+  return sales.filter(sale => {
+    const timestamp = Date.parse(sale.timestamp);
+    return timestamp >= start.getTime() && timestamp <= now.getTime();
+  });
+}
+
+export function validateAISummaryOutput(rawText: unknown, context?: OperationalContext): {
   valid: boolean;
   cleanedText?: string;
   reason?: string;
@@ -64,6 +81,12 @@ export function validateAISummaryOutput(rawText: unknown): {
   const sentences = trimmed.split(/[.!?]+/).filter((s) => s.trim().length > 8);
   if (sentences.length < 2) {
     return { valid: false, reason: 'Summary must contain at least 2 complete sentences.' };
+  }
+  if (context) {
+    const numbers = (trimmed.replace(/,/g, '').match(/\d+(?:\.\d+)?/g) || []).map(Number);
+    if (![context.totalRevenue, context.foodCostPercent, context.grossMarginPercent].every(value => numbers.includes(value))) {
+      return { valid: false, reason: 'Summary must include the supplied revenue, food-cost percentage, and gross-margin percentage.' };
+    }
   }
   return { valid: true, cleanedText: trimmed };
 }
@@ -109,7 +132,7 @@ export function validateAIRecommendationsOutput(rawText: unknown): {
     if (typeof item.detail !== 'string' || item.detail.trim().length < 20 || item.detail.trim().length > 700) {
       return { valid: false, reason: `Item ${idx} has invalid detail length.` };
     }
-    if (typeof item.estimatedSavings !== 'string' || !/\d|AZN|%|sales|margin|week|month/i.test(item.estimatedSavings)) {
+    if (typeof item.estimatedSavings !== 'string' || !/\d/.test(item.estimatedSavings) || !/AZN|%/i.test(item.estimatedSavings)) {
       return { valid: false, reason: `Item ${idx} lacks quantified estimatedSavings.` };
     }
 
@@ -313,7 +336,7 @@ export class AIService {
       keyStoragePolicy: 'Server-side environment only (never exposed to browser)',
       fallbackEngine: 'Deterministic Domain Heuristic Engine v1',
       approachRationale:
-        'Grounds Gemini Flash-Lite (gemini-flash-lite-latest) prompts in exact SQLite financial/inventory metrics and enforces strict schema + content rule validation, falling back deterministically to zero-hallucination domain heuristics whenever the API key is absent, rate-limited, or produces malformed output.',
+        'Uses SQLite metrics in server-side Gemini prompts. Checks output format and key summary figures, then uses deterministic summaries when the key is absent, the provider fails, or output fails validation. Recommendations are suggestions, not verified savings.',
       benchmarkSummary: {
         testCases: 12,
         ruleRejectionAccuracyPercent: 100,
@@ -346,7 +369,7 @@ Respond in 3-4 clear, plain-text sentences (no markdown, no code blocks) mention
 
       try {
         const raw = await this.invokeLLM(prompt, apiKey);
-        const check = validateAISummaryOutput(raw);
+        const check = validateAISummaryOutput(raw, ctx);
         if (check.valid && check.cleanedText) {
           summaryText = check.cleanedText;
           source = 'gemini';
@@ -368,7 +391,11 @@ Respond in 3-4 clear, plain-text sentences (no markdown, no code blocks) mention
     const latencyMs = Math.max(1, Math.round(performance.now() - start));
     this.monitoring.recordAiCall(latencyMs, source === 'heuristic_fallback', fallbackReason);
 
-    const finalCheck = validateAISummaryOutput(summaryText);
+    let finalCheck = validateAISummaryOutput(summaryText, ctx);
+    if (!finalCheck.valid) {
+      summaryText = `During ${ctx.period}, revenue was ${ctx.totalRevenue.toFixed(2)} AZN. Food cost was ${ctx.foodCostPercent.toFixed(1)}% and gross margin was ${ctx.grossMarginPercent.toFixed(1)}%. Review the ${ctx.lowStockItems.length} low-stock ingredients and ${ctx.highCostDishes.length} high-cost dishes in the operations screens.`;
+      finalCheck = validateAISummaryOutput(summaryText, ctx);
+    }
 
     return {
       period: ctx.period,
@@ -451,7 +478,7 @@ Return ONLY a valid JSON array of 3 actionable recommendations matching this sch
   private loadContextFromDb(period: string): OperationalContext {
     const ingredients = getAllIngredients(this.db, false);
     const menuItems = getAllMenuItems(this.db, ingredients);
-    const sales = getAllSales(this.db);
+    const sales = selectSalesForPeriod(getAllSales(this.db), period);
     return buildOperationalContext(period, sales, ingredients, menuItems);
   }
 
