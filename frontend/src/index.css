@@ -65,3 +65,11 @@ button[class*="bg-accent"]:not([class*="bg-accent/"]),a[class*="bg-accent"]:not(
 ::-webkit-scrollbar-thumb:hover{background:rgb(var(--ink-4))}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Arriving from the landing page: fade in from the landing's dark background */
+html[data-enter] body::before{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;background:#110E09;
+  animation:enter-fade 700ms cubic-bezier(.25,1,.5,1) 80ms forwards;
+}
+@keyframes enter-fade{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){html[data-enter] body::before{display:none}}

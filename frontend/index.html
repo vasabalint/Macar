@@ -5,6 +5,13 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23CF3A15'><path d='M18 3v2H6V3H4v6c0 1.66 1.34 3 3 3v9h2v-9c1.66 0 3-1.34 3-3V3h-2zm-6 4H8V5h4v2zm7 3v11h2V3h-4v7h2zm0 2h-2v7h2v-7z'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
+      (function(){try{
+        var k='macar-intro',s=sessionStorage;
+        if(s.getItem(k)==='entering'){document.documentElement.setAttribute('data-enter','');s.setItem(k,'seen');return}
+        if(location.pathname==='/'&&!s.getItem(k)&&!s.getItem('macar_session_token')&&location.search.indexOf('skipintro')<0){location.replace('/landing.html')}
+      }catch(e){}})();
+    </script>
+    <script>
       (function(){try{var s=localStorage.getItem('macar-theme');var t=s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','light')}})();
     </script>
     <title>Macar: Restaurant Operations</title>
