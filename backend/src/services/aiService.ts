@@ -337,7 +337,7 @@ export class AIService {
       keyStoragePolicy: 'Server-side environment only (never exposed to browser)',
       fallbackEngine: 'Deterministic Domain Heuristic Engine v1',
       approachRationale:
-        'Uses SQLite metrics in server-side Gemini prompts. Checks output format and key summary figures, then uses deterministic summaries when the key is absent, the provider fails, or output fails validation. Recommendations are suggestions, not verified savings.',
+        'Gemini is given your sales and stock figures. Each answer is checked for format and key numbers. If the key is missing, Gemini fails or an answer does not pass the checks, a rule-based summary is used instead. Suggestions are estimates, not verified savings.',
       benchmarkSummary: {
         testCases: 12,
         ruleRejectionAccuracyPercent: 100,

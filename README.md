@@ -28,7 +28,7 @@
 ## Setup From Scratch
 
 ### Prerequisites
-- **Node.js 24+** (uses built-in `node:sqlite` — no external database installation needed)
+- **Node.js 24+** (uses built-in `node:sqlite`; no separate database install needed)
 - **npm** and **Git**
 
 ### 1. Clone & Configure Environment
@@ -51,10 +51,10 @@ npm run install:all
 - **Windows 1-Click Launch:** Double-click [`start_macar.bat`](./start_macar.bat) (launches Backend on `:3000` and Frontend on `:5173`).
 - **Manual (Two Terminals):**
   ```bash
-  # Terminal 1 — Express + SQLite Backend (http://localhost:3000)
+  # Terminal 1: Express + SQLite Backend (http://localhost:3000)
   npm run dev:backend
 
-  # Terminal 2 — React + Vite Frontend (http://localhost:5173)
+  # Terminal 2: React + Vite Frontend (http://localhost:5173)
   npm run dev:frontend
   ```
 

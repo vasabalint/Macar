@@ -4,7 +4,7 @@ export const renderGreetingPage = (endpointDetails = { styles: '', content: '' }
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Macar is a full-stack restaurant operations and analytics platform built for restaurant owners and managers, covering menus, recipes, inventory, suppliers, sales, staff schedules, AI insights, and Telegram monitoring.">
-  <title>Macar — Restaurant Operations &amp; Analytics API</title>
+  <title>Macar: Restaurant Operations API</title>
   <style>
     :root { color-scheme: light; --paper: #f7f5ed; --ink: #293529; --muted: #626958; --line: #d7dacb; --orange: #b54224; --olive: #e8ebdb; }
     * { box-sizing: border-box; }
@@ -82,7 +82,7 @@ export const renderGreetingPage = (endpointDetails = { styles: '', content: '' }
     </header>
     <main id="main">
       <section class="hero" aria-labelledby="welcome">
-        <span class="status"><span class="dot" aria-hidden="true"></span>API running (v1) — SQLite Persistence Active</span>
+        <span class="status"><span class="dot" aria-hidden="true"></span>API running (v1), database connected</span>
         <div>
           <h1 id="welcome">Welcome to Macar.</h1>
           <div class="intro">
