@@ -1,0 +1,22 @@
+# Render blueprint for the Macar back end.
+# The front end goes on Vercel (see docs/DEPLOY.md).
+services:
+  - type: web
+    name: macar-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      # Leave these three empty for a public copy. The AI then uses its
+      # fallback and Telegram shows "mock_delivered".
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
